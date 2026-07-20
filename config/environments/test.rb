@@ -14,6 +14,13 @@ ENV["ONRAMP_DEFAULT_BLOCKCHAINS"] = "base"
 ENV["ONRAMP_DEFAULT_ASSETS"] = "USDC"
 ENV["ONRAMP_DEFAULT_COUNTRY"] = "US"
 
+# Active Record reads encryption credentials while the application boots, before
+# test/test_helper.rb is loaded. Keep deterministic non-secret values here so
+# CI does not depend on local credentials or a developer's .env file.
+ENV["ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY"] = "test-primary-key-000000000001"
+ENV["ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY"] = "test-deterministic-key-00001"
+ENV["ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT"] = "test-key-derivation-salt-0001"
+
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
 

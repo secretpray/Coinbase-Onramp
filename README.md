@@ -1,10 +1,7 @@
 # Onramp — Coinbase Onramp playground
 
 A Rails 8 test application for the full **Coinbase Onramp** (fiat → crypto) integration,
-built as a rehearsal for embedding the same flow into **Cube**
-(`/Users/secretpray/Documents/Projects/OctaSpace/Cube`). The domain model deliberately
-mirrors Cube (`User` → `Account` / `UserProfile` / `OauthAccount`) so the code ports over
-with minimal changes.
+built as a rehearsal for embedding the same flow into **Cube**.
 
 Implements the [Coinbase-hosted Onramp](https://docs.cdp.coinbase.com/onramp/introduction/welcome)
 flow end to end: EdDSA JWT auth, session tokens, hosted widget URL, webhooks with HMAC

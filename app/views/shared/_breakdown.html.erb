@@ -1,0 +1,33 @@
+<%
+  entries = data.to_h.filter_map { |key, value| [key.to_s, value.to_d] if value.to_d.positive? }.sort_by { |_, value| -value }
+  total = entries.sum { |_, value| value }
+  colors = %w[bg-primary bg-sky-500 bg-violet-500 bg-amber-500 bg-emerald-500]
+%>
+
+<% if entries.any? %>
+  <div class="space-y-4" data-testid="breakdown-chart">
+    <% entries.each_with_index do |(name, value), index| %>
+      <% share = (value / total * 100).round(1) %>
+      <div>
+        <div class="mb-1.5 flex items-center justify-between gap-4 text-sm">
+          <span class="min-w-0 truncate font-medium"><%= name %></span>
+          <span class="shrink-0 tabular-nums text-muted-foreground">
+            <% if format == :currency %>
+              <%= number_to_currency(value, precision: 2) %>
+            <% elsif format == :amount %>
+              <%= number_with_precision(value, precision: 6, strip_insignificant_zeros: true) %>
+            <% else %>
+              <%= number_with_delimiter(value) %>
+            <% end %>
+            <span class="ml-1 text-xs"><%= number_to_percentage(share, precision: 1) %></span>
+          </span>
+        </div>
+        <div class="h-2 overflow-hidden rounded-full bg-muted">
+          <div class="h-full rounded-full <%= colors[index % colors.size] %>" style="width: <%= share %>%"></div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <div class="flex min-h-44 items-center justify-center rounded-lg border border-dashed border-border text-sm text-muted-foreground"><%= t("stats.no_chart_data") %></div>
+<% end %>

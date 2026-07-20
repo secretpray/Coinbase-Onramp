@@ -1,0 +1,95 @@
+de:
+  app: { name: "Onramp", sandbox_playground: "Coinbase-Onramp-Sandbox" }
+  language: { choose: "Sprache wählen" }
+  nav: { dashboard: "Übersicht", top_up: "Aufladen", transactions: "Transaktionen", stats: "Statistik", profile: "Profil", admin: "Administration", admin_stats: "Admin-Statistik", api_logs: "API-Protokolle", webhooks: "Webhooks", simulator: "Simulator", collapse_sidebar: "Seitenleiste einklappen" }
+  common: { sandbox: "Sandbox", not_available: "Nicht verfügbar", yes: "Ja", no: "Nein", all: "Alle", configured: "Konfiguriert", missing: "Fehlt", valid: "Gültig", invalid: "Ungültig" }
+  actions: { save: "Speichern", cancel: "Abbrechen", edit: "Bearbeiten", view: "Ansehen", inspect: "Prüfen", filter: "Filtern", copy: "Kopieren", sign_out: "Abmelden", back_to_dashboard: "Zur Übersicht", view_details: "Details ansehen" }
+  theme: { toggle: "Zwischen hellem und dunklem Design wechseln", system: "System", light: "Hell", dark: "Dunkel" }
+  statuses: { in_progress: "In Bearbeitung", success: "Erfolgreich", failed: "Fehlgeschlagen" }
+  fields: { email: "E-Mail", password: "Passwort", password_confirmation: "Passwort bestätigen", new_password: "Neues Passwort", confirm_new_password: "Neues Passwort bestätigen", locale: "Sprache", theme: "Design", timezone: "Zeitzone", rows_per_page: "Zeilen pro Seite", amount_usd: "Betrag (USD)", asset: "Asset", network: "Netzwerk", payment_method: "Zahlungsmethode", fiat_currency: "Fiat-Währung", amount_fiat: "Betrag (Fiat)" }
+  dashboard:
+    title: "Übersicht"
+    top_up_wallet: "Wallet aufladen"
+    total_funded: "Aufgeladen"
+    successful_purchases_usd: "Erfolgreiche Käufe (USD)"
+    wallet: "Wallet"
+    destination_wallet: "Zieladresse für Onramp-Käufe"
+    demo_balance: "Demo-Ledger-Guthaben"
+    demo_balance_hint: "Wird aus erfolgreichen Onramp-Transaktionen in USD gutgeschrieben. In Cube verwaltet ein externer Blockchain-Indexer den Saldo. Hier ist es ein lokales Demo-Ledger."
+    configuration: "Konfiguration"
+    configuration_hint: "Status der Coinbase-CDP-Integration"
+    api_key: "CDP-API-Schlüssel"
+    webhook_secret: "Webhook-Geheimnis"
+    widget: "Widget"
+    configuration_needed: "Setzen Sie ONRAMP_CDP_API_KEY_ID und ONRAMP_CDP_API_KEY_SECRET in .env, um die echte Coinbase-API zu aktivieren. Der Simulator funktioniert ohne Schlüssel."
+    recent_transactions: "Letzte Transaktionen"
+    no_transactions: "Noch keine Transaktionen"
+    first_top_up: "Erste Aufladung starten"
+  onramp:
+    title: "Wallet aufladen"
+    sandbox_notice: "Sandbox-Modus: Das Widget öffnet pay-sandbox.coinbase.com. Verwenden Sie Karte 4242 4242 4242 4242, ein beliebiges Ablaufdatum/CVC und einen beliebigen 6-stelligen SMS-Code."
+    generated_wallet_notice: "Echte Käufe sind für dieses Konto deaktiviert. Die Zieladresse ist ein automatisch erzeugter Demo-Platzhalter ohne privaten Schlüssel. Ersetzen Sie sie durch eine Adresse, die Sie kontrollieren."
+    dev_client_ip_notice: "Coinbase benötigt eine echte öffentliche Client-IP; localhost sendet eine private IP, die Coinbase ablehnt. Setzen Sie ONRAMP_DEV_CLIENT_IP=<Ihre öffentliche IP> in .env und starten Sie den Server neu."
+    purchase_details: "Kaufdetails"
+    purchase_details_hint: "Der Session-Token wird für Ihre Wallet erstellt und an das Coinbase-Widget übergeben."
+    state_for_quotes: "US-Bundesstaat, für Angebote"
+    continue: "Weiter zu Coinbase"
+    replace_wallet_first: "Ersetzen Sie die generierte Wallet vor einem echten Kauf."
+    configure_keys_first: "Konfigurieren Sie ONRAMP_CDP_API_KEY_* zuerst in .env."
+    get_quote: "Angebot abrufen"
+    quote_hint: "Gebühren- und Kurs-Schätzungen erscheinen hier. Die Buy-Quote-API wird nur bei Bedarf abgerufen und ist auf 10 rps begrenzt."
+    destination_wallet: "Ziel-Wallet"
+    wallet_sent_hint: "Gekaufte Kryptowährung wird an diese Adresse gesendet und im Session-Token an Coinbase übergeben."
+    replace_demo_wallet: "Demo-Wallet ersetzen"
+    demo_wallet: "Demo-Platzhalter, keine Wallet unter Ihrer Kontrolle."
+    session_ready: "Ihre Onramp-Sitzung ist bereit"
+    session_ready_hint: "Das Coinbase-Widget öffnet sich in einem Pop-up. Der Session-Token ist einmalig und läuft um %{expires_at} ab."
+    open_widget: "Coinbase Onramp öffnen"
+    open_new_tab: "Stattdessen in neuem Tab öffnen"
+    completed_purchase: "Kauf abgeschlossen"
+    popup_blocked: "Das Pop-up wurde blockiert. Verwenden Sie den Link für einen neuen Tab."
+    sandbox_card_hint: "Sandbox: Karte 4242 4242 4242 4242 ist erfolgreich, jede andere 16-stellige Nummer wird abgelehnt. Jeder 6-stellige Telefoncode funktioniert."
+    purchase_status: "Kaufstatus"
+    status: "Status"
+    checking_status: "Kaufstatus wird geprüft…"
+    no_transaction_yet: "Für diese Sitzung ist noch keine Transaktion sichtbar. Coinbase kann den Webhook etwas später senden, daher wird dieser Status automatisch aktualisiert."
+    status_refreshing: "Warten auf Coinbase. Dieser Status wird automatisch aktualisiert."
+    faucet_title: "Testnet-Wallet aufladen"
+    faucet_hint: "Sandbox-Käufe werden nur simuliert. Fordern Sie stattdessen ein kleines echtes Testnet-Guthaben für diese Wallet an. Nur in der lokalen Entwicklung verfügbar."
+    faucet_network: "Testnetz"
+    faucet_token: "Test-Token"
+    faucet_request: "Testmittel anfordern"
+    faucet_confirm_title: "Testnet-Mittel anfordern"
+    faucet_confirm: "Coinbase sendet einen kleinen, begrenzten Betrag an Test-Token an diese Wallet. Fortfahren?"
+    faucet_limits: "CDP begrenzt jede Adresse und jeden Nutzer in einem gleitenden 24-Stunden-Fenster. ETH: 0.0001/Anfrage, 0.1/Tag. USDC, EURC: 1/Anfrage, 10/Tag. cbBTC: 0.0001/Anfrage, 0.001/Tag."
+    faucet_replace_wallet: "Ersetzen Sie zuerst die generierte Demo-Wallet."
+    faucet_requested: "%{token}-Testmittel angefordert. Die Transaktion wird on-chain gesendet."
+    view_on_explorer: "Transaktion ansehen"
+  onramp_options:
+    payment: { card: "Kredit- oder Debitkarte", apple_pay: "Apple Pay", google_pay: "Google Pay", ach: "Bankkonto (ACH)", fiat_wallet: "Coinbase-Guthaben" }
+    asset: { usdc: "USD Coin (USDC)", eth: "Ether (ETH)" }
+    network: { base: "Base-Netzwerk", ethereum: "Ethereum-Netzwerk" }
+    fiat: { usd: "US-Dollar (USD)", eur: "Euro (EUR)", gbp: "Pfund Sterling (GBP)", cad: "Kanadischer Dollar (CAD)" }
+  profile: { title: "Profil", preferences: "Einstellungen", choose_timezone: "Zeitzone wählen", api_token: "API-Token", api_token_hint: "Demo-Bearer-Token, analog zu Cubes Account-Token", linked_accounts: "Verknüpfte Konten", linked_accounts_hint: "OAuth-Identitäten, kompatibel mit Cube OauthAccount", no_linked_accounts: "Keine verknüpften Konten. OAuth-Anmeldungen erscheinen, wenn ihre Zugangsdaten konfiguriert sind.", linked: "verknüpft" }
+  accounts: { edit_title: "Wallet bearbeiten", destination_wallet: "Ziel-Wallet", current_address: "Aktuelle Adresse", generated_warning: "Diese Adresse wurde nur für Sandbox-Demonstrationen erzeugt. Es gibt keinen privaten Schlüssel. Ersetzen Sie sie durch eine Adresse, die Sie kontrollieren.", replace_address: "Adresse ersetzen", replace_address_hint: "Muss eine gültige Ethereum-Adresse sein, 0x plus 40 Hex-Zeichen. Die EIP-55-Prüfsumme wird geprüft.", new_address: "Neue Wallet-Adresse", address_hint: "Fügen Sie die vollständige Adresse ein, die Sie kontrollieren. Ein leerer Wert wird abgelehnt und die vorhandene Adresse bleibt erhalten.", update: "Wallet aktualisieren", wallet_updated: "Wallet-Adresse aktualisiert" }
+  auth: { sign_in: "Anmelden", sign_up: "Registrieren", sign_in_hint: "Zugang zu Ihrer Onramp-Umgebung", sign_up_hint: "Testkonto erstellen", forgot_password: "Passwort vergessen?", forgot_password_hint: "Wir senden Ihnen Anweisungen zum Zurücksetzen per E-Mail.", send_reset: "Anweisungen senden", change_password: "Passwort ändern", resend_confirmation: "Bestätigung erneut senden", resend: "Bestätigung senden" }
+  flash: { saved: "Gespeichert", not_authorized: "Nicht berechtigt", oauth_failed: "Anmeldung fehlgeschlagen" }
+  errors: { choose_supported_pair: "Wählen Sie eine unterstützte Asset- und Netzwerkkombination.", amount_minimum: "Geben Sie einen Betrag von mindestens 5 ein.", session_not_found: "Onramp-Sitzung wurde nicht gefunden.", wallet_required: "muss angegeben werden; die vorhandene Adresse wurde beibehalten", dev_client_ip_required: "Coinbase lehnt private/localhost-IPs ab. Setzen Sie ONRAMP_DEV_CLIENT_IP in .env auf Ihre öffentliche IP und starten Sie den Server neu." }
+  service_errors: { no_destination_wallet: "Keine Ziel-Wallet konfiguriert", generated_wallet_blocked: "Echte Käufe sind blockiert, da dies eine generierte Demo-Wallet ist. Ersetzen Sie sie durch eine Adresse, die Sie kontrollieren.", api_not_configured: "CDP-API-Schlüssel ist nicht konfiguriert", no_session_token: "Coinbase hat keinen Session-Token zurückgegeben", blank_partner_ref: "Partner-Referenz ist leer", unknown_partner_ref: "Unbekannte Partner-Referenz: %{ref}", wallet_mismatch: "Wallet-Adresse stimmt nicht mit der Sitzung überein", purchase_mismatch: "Asset oder Netzwerk liegt außerhalb der Sitzungsfreigabe", faucet_development_only: "Der Testnet-Faucet ist nur in der lokalen Entwicklung verfügbar.", invalid_faucet_request: "Wählen Sie ein unterstütztes Testnetz und einen Token.", no_faucet_transaction: "CDP Faucet hat keinen Transaktions-Hash zurückgegeben." }
+  activerecord: { errors: { models: { account: { attributes: { wallet: { invalid_ethereum_address: "ist keine gültige Ethereum-Adresse" } } } } } }
+  stats:
+    title: "Meine Statistiken"
+    funded_usd: "Aufgeladen (USD)"
+    purchases: "Käufe"
+    fees_paid: "Bezahlte Gebühren"
+    volume_30_days: "Volumen, 30 Tage"
+    volume_hint: "Volumen erfolgreicher Käufe im Zeitverlauf"
+    transactions_per_day: "Transaktionen pro Tag"
+    transactions_hint: "Alle Kaufversuche im ausgewählten Zeitraum"
+    by_payment_method: "Nach Zahlungsmethode, USD"
+    by_asset: "Nach Asset, Kryptomenge"
+    breakdown_hint: "Anteil erfolgreicher Käufe"
+    asset_hint: "Gekaufte Kryptowährung nach Asset"
+    last_30_days: "Letzte 30 Tage"
+    no_chart_data: "Noch keine Daten für diese Ansicht"
+    empty: "Noch keine Kaufdaten — Diagramme erscheinen nach Ihrer ersten erfolgreichen Aufladung."

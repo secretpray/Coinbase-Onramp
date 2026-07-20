@@ -1,0 +1,52 @@
+<% content_for :title, "Webhook events · Onramp" %>
+
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <h1 class="text-2xl font-bold tracking-tight">Webhook events</h1>
+    <%= ui_link "Simulator", new_admin_webhook_simulator_path, variant: :outline, size: :sm %>
+  </div>
+
+  <%= form_with url: admin_webhook_events_path, method: :get, class: "flex flex-wrap items-end gap-3" do |f| %>
+    <div class="space-y-1">
+      <%= ui_label "Event type", "event_type" %>
+      <%= text_field_tag :event_type, params[:event_type], placeholder: "onramp.transaction…", class: ui_input_classes %>
+    </div>
+    <div class="space-y-1">
+      <%= ui_label "Processed", "processed" %>
+      <%= ui_listbox :processed, [["Any delivery", ""], ["Processed", "true"], ["Pending or failed", "false"]], selected: params[:processed], id: "processed" %>
+    </div>
+    <%= f.submit "Filter", class: ui_btn_classes(variant: :outline, size: :default) %>
+  <% end %>
+
+  <% if @events.any? %>
+    <div class="overflow-x-auto rounded-xl border border-border">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-border bg-muted/50 text-left text-muted-foreground">
+            <th class="px-4 py-3 font-medium">Received</th>
+            <th class="px-4 py-3 font-medium">Event type</th>
+            <th class="px-4 py-3 font-medium">Signature</th>
+            <th class="px-4 py-3 font-medium">Processed</th>
+            <th class="px-4 py-3 font-medium">Error</th>
+            <th class="px-4 py-3"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @events.each do |event| %>
+            <tr class="border-b border-border last:border-0 hover:bg-muted/30">
+              <td class="px-4 py-3 whitespace-nowrap text-muted-foreground"><%= l(event.received_at, format: :short) %></td>
+              <td class="px-4 py-3"><%= event.event_type || "—" %></td>
+              <td class="px-4 py-3"><%= ui_badge(event.signature_valid? ? "valid" : "invalid", variant: event.signature_valid? ? :success : :destructive) %></td>
+              <td class="px-4 py-3"><%= ui_badge(event.processed? ? "yes" : "no", variant: event.processed? ? :success : :warning) %></td>
+              <td class="max-w-xs truncate px-4 py-3 text-muted-foreground"><%= event.processing_error || "—" %></td>
+              <td class="px-4 py-3 text-right"><%= ui_link "View", admin_webhook_event_path(event), variant: :ghost, size: :sm %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <%= render "shared/pagination" %>
+  <% else %>
+    <%= render "shared/empty_state", message: "No webhook deliveries yet", cta_label: "Send a simulated one", cta_path: new_admin_webhook_simulator_path %>
+  <% end %>
+</div>

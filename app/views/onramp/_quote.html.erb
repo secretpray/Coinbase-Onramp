@@ -1,0 +1,12 @@
+<% money = ->(field) { field.present? ? number_to_currency(field["amount"], unit: "#{field['currency']} ") : "—" } %>
+<div class="space-y-2 text-sm">
+  <div class="flex justify-between"><span class="text-muted-foreground">You pay (total)</span><span class="font-semibold"><%= money.(quote["payment_total"]) %></span></div>
+  <div class="flex justify-between"><span class="text-muted-foreground">Subtotal</span><span><%= money.(quote["payment_subtotal"]) %></span></div>
+  <div class="flex justify-between"><span class="text-muted-foreground">Coinbase fee</span><span><%= money.(quote["coinbase_fee"]) %></span></div>
+  <div class="flex justify-between"><span class="text-muted-foreground">Network fee</span><span><%= money.(quote["network_fee"]) %></span></div>
+  <div class="flex justify-between border-t border-border pt-2">
+    <span class="text-muted-foreground">You receive</span>
+    <span class="font-semibold"><%= money.(quote["purchase_amount"]) %></span>
+  </div>
+  <p class="pt-1 text-xs text-muted-foreground">Quote <%= quote["quote_id"] %> · estimate only, final fees may differ.</p>
+</div>

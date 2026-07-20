@@ -1,0 +1,60 @@
+<% content_for :title, "Admin stats · Onramp" %>
+
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <h1 class="text-2xl font-bold tracking-tight"><%= t("admin.global_statistics") %></h1>
+    <%= button_to t("admin.sync_all"), sync_admin_stats_path, class: ui_btn_classes(variant: :outline, size: :sm) %>
+  </div>
+
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-7">
+    <%= ui_stat_card t("admin.funded_usd"), number_to_currency(@totals[:funded_usd]) %>
+    <%= ui_stat_card t("admin.purchases"), @totals[:purchases] %>
+    <%= ui_stat_card t("admin.session_success"), "#{@totals[:conversion_percent]}%" %>
+    <%= ui_stat_card t("statuses.in_progress"), @totals[:in_progress] %>
+    <%= ui_stat_card t("statuses.failed"), @totals[:failed] %>
+    <%= ui_stat_card t("admin.fees_usd"), number_to_currency(@totals[:fees_usd]) %>
+    <%= ui_stat_card t("admin.paying_users"), @totals[:users_with_purchases] %>
+  </div>
+
+  <% if @totals[:purchases].positive? %>
+    <div class="grid gap-4 lg:grid-cols-2">
+      <%= ui_card(title: t("admin.volume_30_days"), description: t("stats.volume_hint")) do %>
+        <%= render "shared/trend_chart", data: @volume_by_day, label: t("admin.volume_30_days") %>
+      <% end %>
+      <%= ui_card(title: t("admin.by_status"), description: t("stats.breakdown_hint")) do %>
+        <%= render "shared/breakdown", data: @count_by_status.transform_keys { |status| t("statuses.#{status}") }, format: :count %>
+      <% end %>
+      <%= ui_card(title: t("admin.by_payment_method"), description: t("stats.breakdown_hint")) do %>
+        <%= render "shared/breakdown", data: @by_payment_method.transform_keys { |method| onramp_payment_method_label(method) }, format: :currency %>
+      <% end %>
+      <%= ui_card(title: t("admin.by_asset"), description: t("stats.asset_hint")) do %>
+        <%= render "shared/breakdown", data: @by_purchase_currency.transform_keys { |asset| onramp_asset_label(asset) }, format: :amount %>
+      <% end %>
+    </div>
+
+    <%= ui_card(title: t("admin.top_users")) do %>
+      <% if @top_users.any? %>
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-border text-left text-muted-foreground">
+              <th class="py-2 font-medium"><%= t("admin.user") %></th>
+              <th class="py-2 text-right font-medium"><%= t("admin.funded_usd") %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @top_users.each do |email, sum| %>
+              <tr class="border-b border-border last:border-0">
+                <td class="py-2"><%= email %></td>
+                <td class="py-2 text-right"><%= number_to_currency(sum) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      <% else %>
+        <p class="text-sm text-muted-foreground"><%= t("admin.no_data") %></p>
+      <% end %>
+    <% end %>
+  <% else %>
+    <%= render "shared/empty_state", message: t("admin.no_global_data") %>
+  <% end %>
+</div>

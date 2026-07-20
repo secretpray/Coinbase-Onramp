@@ -1,0 +1,36 @@
+<% content_for :title, "Webhook simulator · Onramp" %>
+
+<div class="mx-auto max-w-lg space-y-6">
+  <h1 class="text-2xl font-bold tracking-tight">Webhook simulator</h1>
+
+  <%= ui_alert "Builds a docs-shaped onramp.transaction.* payload, signs it with ONRAMP_WEBHOOK_SECRET using the current v1 X-Hook0 scheme, and POSTs it to /webhooks/coinbase. It exercises the full pipeline (verify → store → process → balance credit) without a CDP subscription or tunnel.", variant: :info %>
+
+  <%= ui_card(title: "Simulate a delivery") do %>
+    <%= form_with url: admin_webhook_simulator_path, method: :post, class: "space-y-4" do |f| %>
+      <div class="space-y-2">
+        <%= ui_label "User", "user_id" %>
+        <%= ui_listbox :user_id, @users.map { |user| [user.email, user.id] }, selected: current_user.id, id: "user_id" %>
+      </div>
+      <div class="space-y-2">
+        <%= ui_label "Event type", "event_type" %>
+        <%= ui_listbox :event_type, @event_types.map { |event_type| [event_type.delete_prefix("onramp.transaction.").humanize, event_type] }, selected: @event_types.first, id: "event_type" %>
+      </div>
+      <div class="space-y-2">
+        <%= ui_label "Transaction status", "tx_status" %>
+        <%= ui_listbox :tx_status, Webhooks::SimulateEvent::STATUSES.map { |status| [status.delete_prefix("ONRAMP_TRANSACTION_STATUS_").humanize, status] }, selected: Webhooks::SimulateEvent::STATUSES.first, id: "tx_status" %>
+        <p class="text-xs text-muted-foreground">SUCCESS/FAILED reuse the user's latest in-progress transaction when one exists (tests status transitions).</p>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="space-y-2">
+          <%= ui_label "Amount (USD)", "amount" %>
+          <%= number_field_tag :amount, 100, min: 5, step: "0.01", class: ui_input_classes %>
+        </div>
+        <div class="space-y-2">
+          <%= ui_label "Asset", "asset" %>
+          <%= ui_listbox :asset, onramp_asset_options(%w[USDC ETH]), selected: "USDC", id: "asset" %>
+        </div>
+      </div>
+      <%= f.submit "Send webhook", class: ui_btn_classes %>
+    <% end %>
+  <% end %>
+</div>

@@ -1,0 +1,19 @@
+<%= ui_card(title: t('auth.change_password')) do %>
+  <%= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :put, class: "space-y-4" }) do |f| %>
+    <%= render "devise/shared/error_messages", resource: resource %>
+    <%= f.hidden_field :reset_password_token %>
+    <div class="space-y-2">
+      <%= ui_label t('fields.new_password'), "user_password" %>
+      <%= f.password_field :password, autofocus: true, autocomplete: "new-password", class: ui_input_classes %>
+      <% if @minimum_password_length %>
+        <p class="text-xs text-muted-foreground"><%= @minimum_password_length %> characters minimum</p>
+      <% end %>
+    </div>
+    <div class="space-y-2">
+      <%= ui_label t('fields.confirm_new_password'), "user_password_confirmation" %>
+      <%= f.password_field :password_confirmation, autocomplete: "new-password", class: ui_input_classes %>
+    </div>
+    <%= f.submit t('auth.change_password'), class: ui_btn_classes(extra: "w-full") %>
+  <% end %>
+  <div class="mt-4 text-sm"><%= render "devise/shared/links" %></div>
+<% end %>

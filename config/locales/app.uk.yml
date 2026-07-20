@@ -1,0 +1,95 @@
+uk:
+  app: { name: "Onramp", sandbox_playground: "Пісочниця Coinbase Onramp" }
+  language: { choose: "Вибрати мову" }
+  nav: { dashboard: "Огляд", top_up: "Поповнити", transactions: "Транзакції", stats: "Статистика", profile: "Профіль", admin: "Адміністрування", admin_stats: "Статистика адміністратора", api_logs: "Журнали API", webhooks: "Вебхуки", simulator: "Симулятор", collapse_sidebar: "Згорнути бічну панель" }
+  common: { sandbox: "Пісочниця", not_available: "Недоступно", yes: "Так", no: "Ні", all: "Усі", configured: "Налаштовано", missing: "Відсутнє", valid: "Дійсна", invalid: "Недійсна" }
+  actions: { save: "Зберегти", cancel: "Скасувати", edit: "Редагувати", view: "Переглянути", inspect: "Перевірити", filter: "Фільтрувати", copy: "Копіювати", sign_out: "Вийти", back_to_dashboard: "До огляду", view_details: "Переглянути деталі" }
+  theme: { toggle: "Перемкнути світлу або темну тему", system: "Системна", light: "Світла", dark: "Темна" }
+  statuses: { in_progress: "В обробці", success: "Успішно", failed: "Невдало" }
+  fields: { email: "Електронна пошта", password: "Пароль", password_confirmation: "Підтвердження пароля", new_password: "Новий пароль", confirm_new_password: "Підтвердьте новий пароль", locale: "Мова", theme: "Тема", timezone: "Часовий пояс", rows_per_page: "Рядків на сторінці", amount_usd: "Сума (USD)", asset: "Актив", network: "Мережа", payment_method: "Спосіб оплати", fiat_currency: "Фіатна валюта", amount_fiat: "Сума (фіат)" }
+  dashboard:
+    title: "Огляд"
+    top_up_wallet: "Поповнити гаманець"
+    total_funded: "Поповнено"
+    successful_purchases_usd: "Успішні покупки (USD)"
+    wallet: "Гаманець"
+    destination_wallet: "Адреса призначення для покупок Onramp"
+    demo_balance: "Баланс демо-реєстру"
+    demo_balance_hint: "Зараховується з успішних транзакцій Onramp у USD. У Cube баланс веде зовнішній індексатор блокчейна. Тут це локальний демо-реєстр."
+    configuration: "Налаштування"
+    configuration_hint: "Стан інтеграції Coinbase CDP"
+    api_key: "Ключ API CDP"
+    webhook_secret: "Секрет вебхука"
+    widget: "Віджет"
+    configuration_needed: "Укажіть ONRAMP_CDP_API_KEY_ID і ONRAMP_CDP_API_KEY_SECRET у .env, щоб увімкнути справжній API Coinbase. Симулятор працює без ключів."
+    recent_transactions: "Останні транзакції"
+    no_transactions: "Транзакцій ще немає"
+    first_top_up: "Зробити перше поповнення"
+  onramp:
+    title: "Поповнити гаманець"
+    sandbox_notice: "Режим пісочниці: віджет відкриває pay-sandbox.coinbase.com. Використайте картку 4242 4242 4242 4242, будь-які строк/CVC та будь-який 6-значний SMS-код."
+    generated_wallet_notice: "Справжні покупки вимкнені для цього облікового запису. Адреса призначення є автоматично створеною демо-заглушкою без приватного ключа. Замініть її адресою, яку ви контролюєте."
+    dev_client_ip_notice: "Coinbase вимагає реальний публічний IP клієнта; localhost надсилає приватний, і Coinbase його відхилить. Задайте ONRAMP_DEV_CLIENT_IP=<ваш публічний IP> у .env і перезапустіть сервер."
+    purchase_details: "Деталі покупки"
+    purchase_details_hint: "Токен сесії створюється для вашого гаманця та передається у віджет Coinbase."
+    state_for_quotes: "Штат США, для розрахунку"
+    continue: "Продовжити в Coinbase"
+    replace_wallet_first: "Замініть згенерований гаманець перед справжньою покупкою."
+    configure_keys_first: "Спочатку налаштуйте ONRAMP_CDP_API_KEY_* у .env."
+    get_quote: "Отримати розрахунок"
+    quote_hint: "Тут з'являться оцінки комісій і курсу. API Buy Quote викликається за запитом і обмежений до 10 rps."
+    destination_wallet: "Гаманець призначення"
+    wallet_sent_hint: "Придбана криптовалюта надсилається на цю адресу та передається Coinbase у токені сесії."
+    replace_demo_wallet: "Замінити демо-гаманець"
+    demo_wallet: "Демо-заглушка, а не гаманець під вашим контролем."
+    session_ready: "Сесія Onramp готова"
+    session_ready_hint: "Віджет Coinbase відкривається у спливному вікні. Токен сесії одноразовий і діє до %{expires_at}."
+    open_widget: "Відкрити Coinbase Onramp"
+    open_new_tab: "Відкрити в новій вкладці"
+    completed_purchase: "Я завершив покупку"
+    popup_blocked: "Спливне вікно заблоковано. Скористайтеся посиланням для нової вкладки."
+    sandbox_card_hint: "Пісочниця: картка 4242 4242 4242 4242 успішна, будь-який інший 16-значний номер буде відхилено. Працює будь-який 6-значний код телефону."
+    purchase_status: "Стан покупки"
+    status: "Стан"
+    checking_status: "Перевіряємо стан покупки…"
+    no_transaction_yet: "Для цієї сесії ще не видно транзакції. Coinbase може надіслати вебхук трохи пізніше, тому стан оновлюється автоматично."
+    status_refreshing: "Очікуємо Coinbase. Цей стан оновлюється автоматично."
+    faucet_title: "Поповнити тестовий гаманець"
+    faucet_hint: "Покупки в пісочниці симулюються. Натомість можна запросити невеликий справжній тестовий баланс для цього гаманця. Лише в локальній розробці."
+    faucet_network: "Тестова мережа"
+    faucet_token: "Тестовий токен"
+    faucet_request: "Запросити тестові кошти"
+    faucet_confirm_title: "Запросити тестові кошти"
+    faucet_confirm: "Coinbase надішле на цей гаманець невелику суму тестових токенів з обмеженнями. Продовжити?"
+    faucet_limits: "CDP обмежує кожну адресу й користувача за плаваючі 24 години. ETH: 0.0001/запит, 0.1/добу. USDC, EURC: 1/запит, 10/добу. cbBTC: 0.0001/запит, 0.001/добу."
+    faucet_replace_wallet: "Спочатку замініть згенерований демо-гаманець."
+    faucet_requested: "Тестові %{token} запрошено. Транзакція надсилається в блокчейн."
+    view_on_explorer: "Переглянути транзакцію"
+  onramp_options:
+    payment: { card: "Кредитна або дебетова картка", apple_pay: "Apple Pay", google_pay: "Google Pay", ach: "Банківський рахунок (ACH)", fiat_wallet: "Грошовий баланс Coinbase" }
+    asset: { usdc: "USD Coin (USDC)", eth: "Ether (ETH)" }
+    network: { base: "Мережа Base", ethereum: "Мережа Ethereum" }
+    fiat: { usd: "Долар США (USD)", eur: "Євро (EUR)", gbp: "Фунт стерлінгів (GBP)", cad: "Канадський долар (CAD)" }
+  profile: { title: "Профіль", preferences: "Налаштування", choose_timezone: "Виберіть часовий пояс", api_token: "Токен API", api_token_hint: "Демо Bearer-токен, як токен облікового запису в Cube", linked_accounts: "Пов’язані облікові записи", linked_accounts_hint: "OAuth-ідентифікатори, сумісні з OauthAccount Cube", no_linked_accounts: "Пов’язаних облікових записів немає. Кнопки OAuth з'являться, коли буде налаштовано їхні облікові дані.", linked: "пов’язано" }
+  accounts: { edit_title: "Редагувати гаманець", destination_wallet: "Гаманець призначення", current_address: "Поточна адреса", generated_warning: "Цю адресу створено лише для демонстрацій у пісочниці. Приватного ключа не існує. Замініть її адресою, яку ви контролюєте.", replace_address: "Замінити адресу", replace_address_hint: "Має бути дійсна адреса Ethereum: 0x і 40 шістнадцяткових символів. Перевіряється контрольна сума EIP-55.", new_address: "Нова адреса гаманця", address_hint: "Вставте повну адресу, яку контролюєте. Порожнє значення буде відхилено, а наявна адреса залишиться без змін.", update: "Оновити гаманець", wallet_updated: "Адресу гаманця оновлено" }
+  auth: { sign_in: "Увійти", sign_up: "Зареєструватися", sign_in_hint: "Доступ до вашого середовища Onramp", sign_up_hint: "Створіть тестовий обліковий запис", forgot_password: "Забули пароль?", forgot_password_hint: "Ми надішлемо інструкції для скидання на електронну пошту.", send_reset: "Надіслати інструкції", change_password: "Змінити пароль", resend_confirmation: "Повторно надіслати підтвердження", resend: "Надіслати підтвердження" }
+  flash: { saved: "Збережено", not_authorized: "Немає доступу", oauth_failed: "Не вдалося ввійти" }
+  errors: { choose_supported_pair: "Виберіть підтримувану пару активу та мережі.", amount_minimum: "Укажіть суму щонайменше 5.", session_not_found: "Сесію Onramp не знайдено.", wallet_required: "потрібно вказати; наявну адресу збережено", dev_client_ip_required: "Coinbase відхиляє приватні/localhost IP-адреси. Задайте ONRAMP_DEV_CLIENT_IP у .env зі своїм публічним IP і перезапустіть сервер." }
+  service_errors: { no_destination_wallet: "Не налаштовано гаманець призначення", generated_wallet_blocked: "Справжні покупки заблоковано, бо це згенерований демо-гаманець. Замініть його адресою, яку контролюєте.", api_not_configured: "Ключ API CDP не налаштовано", no_session_token: "Coinbase не повернув токен сесії", blank_partner_ref: "Посилання партнера порожнє", unknown_partner_ref: "Невідоме посилання партнера: %{ref}", wallet_mismatch: "Адреса гаманця не відповідає сесії", purchase_mismatch: "Актив або мережа поза дозволом сесії", faucet_development_only: "Тестовий кран доступний лише в локальній розробці.", invalid_faucet_request: "Виберіть підтримувану тестову мережу та токен.", no_faucet_transaction: "CDP Faucet не повернув хеш транзакції." }
+  activerecord: { errors: { models: { account: { attributes: { wallet: { invalid_ethereum_address: "не є дійсною адресою Ethereum" } } } } } }
+  stats:
+    title: "Моя статистика"
+    funded_usd: "Поповнено (USD)"
+    purchases: "Покупки"
+    fees_paid: "Сплачені комісії"
+    volume_30_days: "Обсяг за 30 днів"
+    volume_hint: "Обсяг успішних покупок у часі"
+    transactions_per_day: "Транзакції за день"
+    transactions_hint: "Усі спроби покупки за вибраний період"
+    by_payment_method: "За способом оплати, USD"
+    by_asset: "За активом, кількість криптовалюти"
+    breakdown_hint: "Частка успішних покупок"
+    asset_hint: "Придбана криптовалюта за активом"
+    last_30_days: "Останні 30 днів"
+    no_chart_data: "Для цього подання ще немає даних"
+    empty: "Даних про покупки ще немає — графіки з’являться після першого успішного поповнення."

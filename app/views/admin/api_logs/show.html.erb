@@ -1,0 +1,33 @@
+<% content_for :title, "API log · Onramp" %>
+<% log = @api_log %>
+
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <h1 class="text-2xl font-bold tracking-tight">API call</h1>
+    <%= ui_badge(log.response_status || "ERR", variant: log.success? ? :success : :destructive) %>
+  </div>
+
+  <%= ui_card(title: "Request") do %>
+    <dl class="space-y-2 text-sm">
+      <div class="flex justify-between"><dt class="text-muted-foreground">Service</dt><dd><%= ui_badge log.service, variant: :secondary %></dd></div>
+      <div class="flex justify-between"><dt class="text-muted-foreground">Method</dt><dd class="font-mono"><%= log.method %></dd></div>
+      <div class="flex items-center justify-between gap-2">
+        <dt class="text-muted-foreground">URL</dt>
+        <dd class="flex items-center gap-1 font-mono text-xs"><span class="break-all"><%= log.url %></span><%= ui_copy_button(log.url) %></dd>
+      </div>
+      <div class="flex justify-between"><dt class="text-muted-foreground">User</dt><dd><%= log.user&.email || "—" %></dd></div>
+      <div class="flex justify-between"><dt class="text-muted-foreground">Duration</dt><dd><%= log.duration_ms ? "#{log.duration_ms} ms" : "—" %></dd></div>
+      <div class="flex justify-between"><dt class="text-muted-foreground">Time</dt><dd><%= l(log.created_at, format: :long) %></dd></div>
+    </dl>
+    <% if log.request_body.present? %>
+      <h3 class="mb-2 mt-4 text-sm font-medium">Request body</h3>
+      <%= render "shared/json", data: log.sanitized_request_body %>
+    <% end %>
+  <% end %>
+
+  <%= ui_card(title: "Response") do %>
+    <%= render "shared/json", data: log.sanitized_response_body %>
+  <% end %>
+
+  <%= ui_link "← All logs", admin_api_logs_path, variant: :ghost, size: :sm %>
+</div>

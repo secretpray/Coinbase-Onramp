@@ -1,0 +1,10 @@
+<% if resource.errors.any? %>
+  <%= ui_alert variant: :destructive do %>
+    <p class="font-medium"><%= pluralize(resource.errors.count, "error") %> prevented saving:</p>
+    <ul class="mt-1 list-inside list-disc">
+      <% resource.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>

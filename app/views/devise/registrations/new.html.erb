@@ -1,0 +1,22 @@
+<%= ui_card(title: t('auth.sign_up'), description: t('auth.sign_up_hint')) do %>
+  <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { class: "space-y-4" }) do |f| %>
+    <%= render "devise/shared/error_messages", resource: resource %>
+    <div class="space-y-2">
+      <%= ui_label t('fields.email'), "user_email" %>
+      <%= f.email_field :email, autofocus: true, autocomplete: "email", class: ui_input_classes %>
+    </div>
+    <div class="space-y-2">
+      <%= ui_label t('fields.password'), "user_password" %>
+      <%= f.password_field :password, autocomplete: "new-password", class: ui_input_classes %>
+      <% if @minimum_password_length %>
+        <p class="text-xs text-muted-foreground"><%= @minimum_password_length %> characters minimum</p>
+      <% end %>
+    </div>
+    <div class="space-y-2">
+      <%= ui_label t('fields.password_confirmation'), "user_password_confirmation" %>
+      <%= f.password_field :password_confirmation, autocomplete: "new-password", class: ui_input_classes %>
+    </div>
+    <%= f.submit t('auth.sign_up'), class: ui_btn_classes(extra: "w-full") %>
+  <% end %>
+  <div class="mt-4 text-sm"><%= render "devise/shared/links" %></div>
+<% end %>

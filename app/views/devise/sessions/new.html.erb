@@ -1,0 +1,29 @@
+<%= ui_card(title: t('auth.sign_in'), description: t('auth.sign_in_hint')) do %>
+  <%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "space-y-4" }) do |f| %>
+    <div class="space-y-2">
+      <%= ui_label t('fields.email'), "user_email" %>
+      <%= f.email_field :email, autofocus: true, autocomplete: "email", class: ui_input_classes %>
+    </div>
+    <div class="space-y-2">
+      <%= ui_label t('fields.password'), "user_password" %>
+      <%= f.password_field :password, autocomplete: "current-password", class: ui_input_classes %>
+    </div>
+    <% if devise_mapping.rememberable? %>
+      <label class="flex items-center gap-2 text-sm text-muted-foreground">
+        <%= f.check_box :remember_me, class: "rounded border-input" %> Remember me
+      </label>
+    <% end %>
+    <%= f.submit t('auth.sign_in'), class: ui_btn_classes(extra: "w-full") %>
+  <% end %>
+  <div class="mt-4 text-sm"><%= render "devise/shared/links" %></div>
+<% end %>
+
+<% if OauthAccount.available_providers.any? %>
+  <div class="mt-4 space-y-2">
+    <% OauthAccount.available_providers.each do |provider| %>
+      <%= button_to "Sign in with #{provider.to_s.titleize.gsub('Oauth2', 'OAuth')}",
+                    send("user_#{provider}_omniauth_authorize_path"),
+                    class: ui_btn_classes(variant: :outline, extra: "w-full"), data: { turbo: false } %>
+    <% end %>
+  </div>
+<% end %>

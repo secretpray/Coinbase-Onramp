@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="<%= current_locale %>" class="<%= 'dark' if current_theme == 'dark' %>" data-theme="<%= theme_preference %>">
+  <head>
+    <title><%= content_for(:title) || "Onramp" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="<%= t('app.sandbox_playground') %>">
+    <meta name="theme-color" content="#230059">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="<%= t('app.name') %>">
+    <meta name="application-name" content="<%= t('app.name') %>">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="<%= t('app.name') %>">
+    <meta property="og:description" content="<%= t('app.sandbox_playground') %>">
+    <meta property="og:image" content="<%= image_url('og-image.png') %>">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="<%= t('app.name') %>">
+    <meta name="twitter:description" content="<%= t('app.sandbox_playground') %>">
+    <meta name="twitter:image" content="<%= image_url('og-image.png') %>">
+    <% if user_signed_in? %><meta name="signed-in" content="true"><% end %>
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= yield :head %>
+
+    <%# Apply the persisted theme before first paint to avoid FOUC. %>
+    <script>
+      (function () {
+        var stored = null;
+        try { stored = localStorage.getItem("theme"); } catch (e) {}
+        var signedIn = document.querySelector("meta[name='signed-in']")?.content === "true";
+        // Profiles are authoritative for signed-in users. Local storage is
+        // retained only for visitors without a profile.
+        var preference = signedIn ? (document.documentElement.dataset.theme || "system") : (stored || document.documentElement.dataset.theme || "system");
+        var dark = preference === "dark" || (preference === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.classList.toggle("dark", dark);
+        document.documentElement.dataset.theme = preference;
+      })();
+    </script>
+
+    <script>
+      (function () {
+        if (localStorage.getItem("sidebar_icon_only") === "true") {
+          document.documentElement.setAttribute("data-sidebar-collapsed", "");
+        }
+      })();
+    </script>
+
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32">
+    <link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/manifest.json">
+
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="min-h-screen" data-controller="confirm">
+    <%= render "shared/flash" %>
+    <%= render "shared/confirm_dialog" %>
+
+    <% if user_signed_in? %>
+      <%= render "shared/shell" %>
+    <% else %>
+      <main class="flex min-h-screen items-center justify-center px-4 py-12">
+        <div class="w-full max-w-sm">
+          <div class="mb-8 text-center">
+            <span class="text-2xl font-bold tracking-tight"><%= t('app.name') %></span>
+            <p class="mt-1 text-sm text-muted-foreground"><%= t('app.sandbox_playground') %></p>
+          </div>
+          <%= yield %>
+          <div class="mt-6 flex justify-center">
+          <div class="flex justify-center gap-2"><%= render "shared/language_select" %><%= render "shared/theme_toggle" %></div>
+          </div>
+        </div>
+      </main>
+    <% end %>
+  </body>
+</html>

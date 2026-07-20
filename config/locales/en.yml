@@ -1,0 +1,12 @@
+en:
+  flash:
+    saved: "Saved"
+    not_authorized: "Not authorized"
+    oauth_failed: "Sign-in failed"
+  transactions:
+    synced: "Synced %{count} transaction(s) from Coinbase"
+  accounts:
+    wallet_updated: "Wallet address updated"
+  admin:
+    simulator:
+      sent: "Webhook delivered (HTTP %{status})"

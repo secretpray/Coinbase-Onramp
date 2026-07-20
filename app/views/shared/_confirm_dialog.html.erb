@@ -1,0 +1,10 @@
+<div class="fixed inset-0 z-[60] hidden items-center justify-center bg-foreground/35 p-4" data-confirm-target="panel" data-action="click->confirm#backdropClose">
+  <section class="cube-confirm-panel w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-2xl shadow-foreground/20" role="alertdialog" aria-modal="true" aria-labelledby="confirm-dialog-title" aria-describedby="confirm-dialog-message">
+    <h2 id="confirm-dialog-title" class="text-base font-semibold tracking-tight" data-confirm-target="title">Confirm action</h2>
+    <p id="confirm-dialog-message" class="mt-2 text-sm leading-6 text-muted-foreground" data-confirm-target="message"></p>
+    <div class="mt-6 flex justify-end gap-3">
+      <button type="button" class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-transparent px-4 text-sm font-medium shadow-xs transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" data-action="confirm#close">Cancel</button>
+      <button type="button" class="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground shadow-xs transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" data-confirm-target="accept" data-action="confirm#accept">Continue</button>
+    </div>
+  </section>
+</div>

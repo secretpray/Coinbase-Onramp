@@ -1,0 +1,113 @@
+<% content_for :title, "#{t('onramp.title')} · #{t('app.name')}" %>
+
+<div class="space-y-6">
+  <h1 class="text-2xl font-bold tracking-tight"><%= t('onramp.title') %></h1>
+
+  <% if @settings.sandbox? %>
+    <%= ui_alert t('onramp.sandbox_notice'), variant: :info %>
+  <% elsif current_user.account.generated? %>
+    <%= ui_alert t('onramp.generated_wallet_notice'), variant: :destructive %>
+  <% end %>
+
+  <% if @dev_client_ip_warning %>
+    <%= ui_alert t('onramp.dev_client_ip_notice'), variant: :destructive %>
+  <% end %>
+
+  <% if @settings.faucet_development? %>
+    <%= ui_card(title: t('onramp.faucet_title'), description: t('onramp.faucet_hint'), classes: "border-sky-500/30 bg-sky-500/[0.04]") do %>
+      <%= form_with url: onramp_faucet_path, method: :post, class: "flex flex-col gap-3 sm:flex-row sm:items-end" do %>
+        <div class="w-full sm:max-w-56 space-y-2">
+          <%= ui_label t('onramp.faucet_network'), 'faucet_network' %>
+          <%= ui_listbox :faucet_network, OnrampController::FAUCET_NETWORKS.map { |network| [network.titleize, network] }, selected: OnrampController::FAUCET_NETWORKS.first, id: 'faucet_network' %>
+        </div>
+        <div class="w-full sm:max-w-48 space-y-2">
+          <%= ui_label t('onramp.faucet_token'), 'faucet_token' %>
+          <%= ui_listbox :faucet_token, OnrampController::FAUCET_TOKENS.map { |token| [token == 'cbbtc' ? 'cbBTC' : token.upcase, token] }, selected: OnrampController::FAUCET_TOKENS.first, id: 'faucet_token' %>
+        </div>
+        <div class="flex items-center gap-3">
+          <%= ui_button t('onramp.faucet_request'), variant: :outline,
+                        disabled: !(@settings.faucet_enabled? && current_user.account.usable_for_real_onramp?),
+                        data: { confirm: t('onramp.faucet_confirm'), confirm_title: t('onramp.faucet_confirm_title'), confirm_accept: t('onramp.faucet_request') } %>
+          <% unless current_user.account.usable_for_real_onramp? %>
+            <span class="text-xs text-amber-700 dark:text-amber-300"><%= t('onramp.faucet_replace_wallet') %></span>
+          <% end %>
+        </div>
+      <% end %>
+      <p class="mt-3 text-xs text-muted-foreground"><%= t('onramp.faucet_limits') %></p>
+    <% end %>
+  <% end %>
+
+  <div class="grid gap-4 lg:grid-cols-3">
+    <div class="lg:col-span-2">
+      <%= ui_card(title: t('onramp.purchase_details'), description: t('onramp.purchase_details_hint')) do %>
+        <%= form_with url: onramp_path, method: :post, class: "space-y-4" do |f| %>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div class="space-y-2">
+              <%= ui_label t('fields.amount_fiat'), "amount" %>
+              <%= number_field_tag :amount, @form.amount, min: 5, step: "0.01", class: ui_input_classes, id: "amount" %>
+            </div>
+            <div class="space-y-2">
+              <%= ui_label t('fields.fiat_currency'), "fiat_currency" %>
+              <%= ui_listbox :fiat_currency, onramp_fiat_options(@available_options[:fiat_currencies]), selected: @form.fiat_currency, id: "fiat_currency" %>
+            </div>
+            <% if @settings.default_country == "US" %>
+              <div class="space-y-2">
+                <%= ui_label t('onramp.state_for_quotes'), "subdivision" %>
+                <%= text_field_tag :subdivision, @form.subdivision, placeholder: "CA", maxlength: 2, class: ui_input_classes, id: "subdivision" %>
+              </div>
+            <% end %>
+            <div class="space-y-2">
+              <%= ui_label t('fields.asset'), "asset" %>
+              <%= ui_listbox :asset, onramp_asset_options(@available_options[:assets]), selected: @form.asset, id: "asset" %>
+            </div>
+            <div class="space-y-2">
+              <%= ui_label t('fields.network'), "network" %>
+              <%= ui_listbox :network, onramp_network_options(@available_options[:networks]), selected: @form.network, id: "network" %>
+            </div>
+            <div class="space-y-2 sm:col-span-2">
+              <%= ui_label t('fields.payment_method'), "payment_method" %>
+              <%= ui_listbox :payment_method, onramp_payment_options(@available_options[:payment_methods]), selected: @form.payment_method, id: "payment_method" %>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <% if @settings.api_configured? && (@settings.sandbox? || current_user.account.usable_for_real_onramp?) %>
+              <%= f.submit t('onramp.continue'), class: ui_btn_classes, data: { turbo: false } %>
+            <% else %>
+              <%= f.submit t('onramp.continue'), class: ui_btn_classes, disabled: true %>
+              <span class="text-sm text-muted-foreground"><%= @settings.api_configured? ? t('onramp.replace_wallet_first') : t('onramp.configure_keys_first') %></span>
+            <% end %>
+
+            <%# Same form, different endpoint: quote preview into the Turbo Frame below. %>
+            <%= f.submit t('onramp.get_quote'), formaction: onramp_quote_path(format: :turbo_stream),
+                         class: ui_btn_classes(variant: :outline) %>
+          </div>
+        <% end %>
+
+        <div class="mt-6 border-t border-border pt-6">
+          <%= turbo_frame_tag "quote-result" do %>
+            <p class="text-sm text-muted-foreground"><%= t('onramp.quote_hint') %></p>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <div>
+      <%= ui_card(title: t('onramp.destination_wallet')) do %>
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <code class="rounded bg-muted px-2 py-1 text-sm"><%= current_user.account.masked_wallet %></code>
+            <%= ui_copy_button(current_user.account.wallet) %>
+          </div>
+          <p class="text-xs text-muted-foreground">
+            <%= t('onramp.wallet_sent_hint') %>
+            <%= link_to(current_user.account.generated? ? t('onramp.replace_demo_wallet') : t('actions.edit'), edit_account_path, class: "underline underline-offset-4") %>
+          </p>
+          <% if current_user.account.generated? %>
+            <p class="text-xs text-amber-600 dark:text-amber-400"><%= t('onramp.demo_wallet') %></p>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

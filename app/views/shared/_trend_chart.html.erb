@@ -1,0 +1,49 @@
+<%
+  series = data.to_h.sort_by { |date, _| date.to_date }
+  values = series.map { |_, value| value.to_d }
+  maximum = values.max.to_d
+  maximum = 1 if maximum.zero?
+  chart_width = 680.0
+  chart_height = 184.0
+  padding_x = 10.0
+  padding_y = 14.0
+  drawable_width = chart_width - (padding_x * 2)
+  drawable_height = chart_height - (padding_y * 2)
+  points = values.each_with_index.map do |value, index|
+    x = padding_x + (series.one? ? drawable_width / 2 : drawable_width * index / (series.length - 1))
+    y = padding_y + drawable_height - ((value / maximum) * drawable_height)
+    "#{x.round(1)},#{y.round(1)}"
+  end
+  area_path = if points.any?
+    "M #{points.first} L #{points.join(' L ')} L #{points.last.split(',').first},#{(chart_height - padding_y).round(1)} L #{points.first.split(',').first},#{(chart_height - padding_y).round(1)} Z"
+  end
+%>
+
+<% if series.any? %>
+  <div class="min-h-56" data-testid="trend-chart">
+    <div class="mb-3 flex items-baseline justify-between gap-3">
+      <span class="text-2xl font-semibold tracking-tight tabular-nums"><%= number_to_currency(values.sum, precision: 2) %></span>
+      <span class="text-xs text-muted-foreground"><%= t("stats.last_30_days") %></span>
+    </div>
+    <svg class="h-44 w-full overflow-visible" viewBox="0 0 <%= chart_width %> <%= chart_height %>" role="img" aria-label="<%= label %>">
+      <% [0.25, 0.5, 0.75].each do |position| %>
+        <line x1="<%= padding_x %>" x2="<%= chart_width - padding_x %>" y1="<%= (padding_y + drawable_height * position).round(1) %>" y2="<%= (padding_y + drawable_height * position).round(1) %>" class="stroke-border" stroke-dasharray="4 5" />
+      <% end %>
+      <defs>
+        <linearGradient id="trend-fill" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stop-color="currentColor" stop-opacity="0.28" />
+          <stop offset="100%" stop-color="currentColor" stop-opacity="0.02" />
+        </linearGradient>
+      </defs>
+      <path d="<%= area_path %>" class="fill-primary/20 text-primary" fill="url(#trend-fill)" />
+      <polyline points="<%= points.join(' ') %>" class="fill-none stroke-primary" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+      <circle cx="<%= points.last.split(',').first %>" cy="<%= points.last.split(',').last %>" r="4.5" class="fill-primary stroke-card" stroke-width="3" />
+    </svg>
+    <div class="mt-1 flex justify-between text-xs text-muted-foreground">
+      <span><%= l(series.first.first.to_date, format: :short) %></span>
+      <span><%= l(series.last.first.to_date, format: :short) %></span>
+    </div>
+  </div>
+<% else %>
+  <div class="flex min-h-56 items-center justify-center rounded-lg border border-dashed border-border text-sm text-muted-foreground"><%= t("stats.no_chart_data") %></div>
+<% end %>

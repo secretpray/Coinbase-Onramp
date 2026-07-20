@@ -1,0 +1,14 @@
+<div class="relative" data-controller="dropdown">
+  <button type="button" class="<%= ui_btn_classes(variant: :ghost, size: :sm) %>" data-action="click->dropdown#toggle" aria-haspopup="menu" aria-label="<%= t('language.choose') %>">
+    <%= locale_flag(current_locale) %>
+    <span class="hidden sm:inline"><%= current_locale_name %></span>
+  </button>
+  <div class="absolute right-0 z-50 mt-2 hidden min-w-40 overflow-hidden rounded-lg border border-border bg-popover p-1 shadow-lg" data-dropdown-target="menu" role="menu">
+    <% locale_options.each do |name, locale| %>
+      <%= link_to switch_locale_path(locale: locale), class: ["flex items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors", locale == current_locale.to_s ? "pointer-events-none bg-accent font-medium text-accent-foreground" : "hover:bg-accent hover:text-accent-foreground"].join(" "), role: "menuitem" do %>
+        <%= locale_flag(locale) %>
+        <span><%= name %></span>
+      <% end %>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,95 @@
+it:
+  app: { name: "Onramp", sandbox_playground: "Ambiente sandbox Coinbase Onramp" }
+  language: { choose: "Scegli lingua" }
+  nav: { dashboard: "Panoramica", top_up: "Ricarica", transactions: "Transazioni", stats: "Statistiche", profile: "Profilo", admin: "Amministrazione", admin_stats: "Statistiche admin", api_logs: "Log API", webhooks: "Webhook", simulator: "Simulatore", collapse_sidebar: "Riduci barra laterale" }
+  common: { sandbox: "Sandbox", not_available: "Non disponibile", yes: "Sì", no: "No", all: "Tutti", configured: "Configurato", missing: "Mancante", valid: "Valido", invalid: "Non valido" }
+  actions: { save: "Salva", cancel: "Annulla", edit: "Modifica", view: "Visualizza", inspect: "Ispeziona", filter: "Filtra", copy: "Copia", sign_out: "Esci", back_to_dashboard: "Torna alla panoramica", view_details: "Visualizza dettagli" }
+  theme: { toggle: "Passa tra tema chiaro e scuro", system: "Sistema", light: "Chiaro", dark: "Scuro" }
+  statuses: { in_progress: "In corso", success: "Riuscito", failed: "Non riuscito" }
+  fields: { email: "Email", password: "Password", password_confirmation: "Conferma password", new_password: "Nuova password", confirm_new_password: "Conferma la nuova password", locale: "Lingua", theme: "Tema", timezone: "Fuso orario", rows_per_page: "Righe per pagina", amount_usd: "Importo (USD)", asset: "Asset", network: "Rete", payment_method: "Metodo di pagamento", fiat_currency: "Valuta fiat", amount_fiat: "Importo (fiat)" }
+  dashboard:
+    title: "Panoramica"
+    top_up_wallet: "Ricarica wallet"
+    total_funded: "Ricaricato"
+    successful_purchases_usd: "Acquisti riusciti (USD)"
+    wallet: "Wallet"
+    destination_wallet: "Indirizzo di destinazione per acquisti Onramp"
+    demo_balance: "Saldo demo"
+    demo_balance_hint: "Accreditato da transazioni Onramp riuscite in USD. In Cube il saldo è gestito da un indicizzatore blockchain esterno. Qui è un registro demo locale."
+    configuration: "Configurazione"
+    configuration_hint: "Stato dell'integrazione Coinbase CDP"
+    api_key: "Chiave API CDP"
+    webhook_secret: "Segreto webhook"
+    widget: "Widget"
+    configuration_needed: "Imposta ONRAMP_CDP_API_KEY_ID e ONRAMP_CDP_API_KEY_SECRET in .env per abilitare l'API Coinbase reale. Il simulatore funziona senza chiavi."
+    recent_transactions: "Transazioni recenti"
+    no_transactions: "Nessuna transazione"
+    first_top_up: "Effettua la prima ricarica"
+  onramp:
+    title: "Ricarica wallet"
+    sandbox_notice: "Modalità sandbox: il widget apre pay-sandbox.coinbase.com. Usa la carta 4242 4242 4242 4242, qualsiasi scadenza/CVC e qualsiasi codice SMS di 6 cifre."
+    generated_wallet_notice: "Gli acquisti reali sono disabilitati per questo account. L'indirizzo di destinazione è un segnaposto demo generato automaticamente senza chiave privata. Sostituiscilo con un indirizzo che controlli."
+    dev_client_ip_notice: "Coinbase richiede un IP client pubblico reale; localhost invia un IP privato che Coinbase rifiuterà. Imposta ONRAMP_DEV_CLIENT_IP=<il tuo IP pubblico> in .env e riavvia il server."
+    purchase_details: "Dettagli acquisto"
+    purchase_details_hint: "Il token di sessione viene creato per il tuo wallet e passato al widget Coinbase."
+    state_for_quotes: "Stato USA, per preventivi"
+    continue: "Continua su Coinbase"
+    replace_wallet_first: "Sostituisci il wallet generato prima di un acquisto reale."
+    configure_keys_first: "Configura prima ONRAMP_CDP_API_KEY_* in .env."
+    get_quote: "Ottieni preventivo"
+    quote_hint: "Qui appariranno le stime di commissioni e cambio. L'API Buy Quote viene richiesta su domanda ed è limitata a 10 rps."
+    destination_wallet: "Wallet di destinazione"
+    wallet_sent_hint: "La criptovaluta acquistata viene inviata a questo indirizzo e passata a Coinbase nel token di sessione."
+    replace_demo_wallet: "Sostituisci wallet demo"
+    demo_wallet: "Segnaposto demo, non un wallet sotto il tuo controllo."
+    session_ready: "La sessione Onramp è pronta"
+    session_ready_hint: "Il widget Coinbase si apre in un pop-up. Il token di sessione è monouso e scade alle %{expires_at}."
+    open_widget: "Apri Coinbase Onramp"
+    open_new_tab: "Apri invece in una nuova scheda"
+    completed_purchase: "Ho completato l'acquisto"
+    popup_blocked: "Il pop-up è stato bloccato. Usa il link per una nuova scheda."
+    sandbox_card_hint: "Sandbox: la carta 4242 4242 4242 4242 ha esito positivo, ogni altro numero di 16 cifre viene rifiutato. Funziona qualsiasi codice telefonico di 6 cifre."
+    purchase_status: "Stato acquisto"
+    status: "Stato"
+    checking_status: "Controllo dello stato acquisto…"
+    no_transaction_yet: "Per questa sessione non è ancora visibile alcuna transazione. Coinbase potrebbe consegnare il webhook poco dopo, quindi lo stato si aggiorna automaticamente."
+    status_refreshing: "In attesa di Coinbase. Questo stato si aggiorna automaticamente."
+    faucet_title: "Finanzia wallet testnet"
+    faucet_hint: "Gli acquisti sandbox sono simulati. Richiedi invece un piccolo saldo testnet reale per questo wallet. Disponibile solo nello sviluppo locale."
+    faucet_network: "Rete test"
+    faucet_token: "Token test"
+    faucet_request: "Richiedi fondi test"
+    faucet_confirm_title: "Richiedi fondi testnet"
+    faucet_confirm: "Coinbase invierà a questo wallet una piccola quantità limitata di token test. Continuare?"
+    faucet_limits: "CDP limita ogni indirizzo e utente in una finestra mobile di 24 ore. ETH: 0.0001/richiesta, 0.1/giorno. USDC, EURC: 1/richiesta, 10/giorno. cbBTC: 0.0001/richiesta, 0.001/giorno."
+    faucet_replace_wallet: "Sostituisci prima il wallet demo generato."
+    faucet_requested: "Fondi test %{token} richiesti. La transazione viene inviata on-chain."
+    view_on_explorer: "Visualizza transazione"
+  onramp_options:
+    payment: { card: "Carta di credito o debito", apple_pay: "Apple Pay", google_pay: "Google Pay", ach: "Conto bancario (ACH)", fiat_wallet: "Saldo Coinbase" }
+    asset: { usdc: "USD Coin (USDC)", eth: "Ether (ETH)" }
+    network: { base: "Rete Base", ethereum: "Rete Ethereum" }
+    fiat: { usd: "Dollaro statunitense (USD)", eur: "Euro (EUR)", gbp: "Sterlina britannica (GBP)", cad: "Dollaro canadese (CAD)" }
+  profile: { title: "Profilo", preferences: "Preferenze", choose_timezone: "Scegli fuso orario", api_token: "Token API", api_token_hint: "Token Bearer demo, come il token account di Cube", linked_accounts: "Account collegati", linked_accounts_hint: "Identità OAuth compatibili con OauthAccount di Cube", no_linked_accounts: "Nessun account collegato. I pulsanti OAuth appaiono quando le relative credenziali sono configurate.", linked: "collegato" }
+  accounts: { edit_title: "Modifica wallet", destination_wallet: "Wallet di destinazione", current_address: "Indirizzo attuale", generated_warning: "Questo indirizzo è stato generato solo per dimostrazioni sandbox. Non esiste una chiave privata. Sostituiscilo con un indirizzo che controlli.", replace_address: "Sostituisci indirizzo", replace_address_hint: "Deve essere un indirizzo Ethereum valido, 0x più 40 caratteri esadecimali. Il checksum EIP-55 viene verificato.", new_address: "Nuovo indirizzo wallet", address_hint: "Incolla l'indirizzo completo che controlli. Un valore vuoto viene rifiutato e l'indirizzo esistente rimane invariato.", update: "Aggiorna wallet", wallet_updated: "Indirizzo wallet aggiornato" }
+  auth: { sign_in: "Accedi", sign_up: "Registrati", sign_in_hint: "Accedi al tuo ambiente Onramp", sign_up_hint: "Crea il tuo account di prova", forgot_password: "Hai dimenticato la password?", forgot_password_hint: "Ti invieremo le istruzioni per il ripristino via email.", send_reset: "Invia istruzioni", change_password: "Cambia password", resend_confirmation: "Invia nuovamente la conferma", resend: "Invia conferma" }
+  flash: { saved: "Salvato", not_authorized: "Non autorizzato", oauth_failed: "Accesso non riuscito" }
+  errors: { choose_supported_pair: "Scegli una combinazione supportata di asset e rete.", amount_minimum: "Inserisci un importo di almeno 5.", session_not_found: "Sessione Onramp non trovata.", wallet_required: "deve essere inserito; l'indirizzo esistente è stato mantenuto", dev_client_ip_required: "Coinbase rifiuta gli IP privati/localhost. Imposta ONRAMP_DEV_CLIENT_IP in .env con il tuo IP pubblico e riavvia il server." }
+  service_errors: { no_destination_wallet: "Nessun wallet di destinazione configurato", generated_wallet_blocked: "Gli acquisti reali sono bloccati perché questo è un wallet demo generato. Sostituiscilo con un indirizzo che controlli.", api_not_configured: "La chiave API CDP non è configurata", no_session_token: "Coinbase non ha restituito un token di sessione", blank_partner_ref: "Il riferimento partner è vuoto", unknown_partner_ref: "Riferimento partner sconosciuto: %{ref}", wallet_mismatch: "L'indirizzo wallet non corrisponde alla sessione", purchase_mismatch: "Asset o rete non rientra nelle autorizzazioni della sessione", faucet_development_only: "Il faucet testnet è disponibile solo nello sviluppo locale.", invalid_faucet_request: "Scegli una rete test e un token supportati.", no_faucet_transaction: "CDP Faucet non ha restituito un hash di transazione." }
+  activerecord: { errors: { models: { account: { attributes: { wallet: { invalid_ethereum_address: "non è un indirizzo Ethereum valido" } } } } } }
+  stats:
+    title: "Le mie statistiche"
+    funded_usd: "Ricaricato (USD)"
+    purchases: "Acquisti"
+    fees_paid: "Commissioni pagate"
+    volume_30_days: "Volume, 30 giorni"
+    volume_hint: "Volume degli acquisti riusciti nel tempo"
+    transactions_per_day: "Transazioni al giorno"
+    transactions_hint: "Tutti i tentativi di acquisto nel periodo selezionato"
+    by_payment_method: "Per metodo di pagamento, USD"
+    by_asset: "Per asset, quantità crypto"
+    breakdown_hint: "Quota degli acquisti riusciti"
+    asset_hint: "Criptovaluta acquistata per asset"
+    last_30_days: "Ultimi 30 giorni"
+    no_chart_data: "Ancora nessun dato per questa vista"
+    empty: "Ancora nessun dato di acquisto: i grafici appariranno dopo la prima ricarica riuscita."

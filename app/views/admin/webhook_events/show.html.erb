@@ -1,0 +1,44 @@
+<% content_for :title, "Webhook event · Onramp" %>
+<% event = @event %>
+
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <h1 class="text-2xl font-bold tracking-tight">Webhook event</h1>
+    <div class="flex gap-2">
+      <%= ui_badge(event.signature_valid? ? "signature valid" : "signature invalid", variant: event.signature_valid? ? :success : :destructive) %>
+      <%= ui_badge(event.processed? ? "processed" : "not processed", variant: event.processed? ? :success : :warning) %>
+    </div>
+  </div>
+
+  <%= ui_card(title: "Delivery") do %>
+    <dl class="space-y-2 text-sm">
+      <div class="flex items-center justify-between gap-2">
+        <dt class="text-muted-foreground">Event ID</dt>
+        <dd class="flex items-center gap-1 font-mono text-xs"><%= event.event_id %><%= ui_copy_button(event.event_id) %></dd>
+      </div>
+      <div class="flex justify-between"><dt class="text-muted-foreground">Type</dt><dd><%= event.event_type || "—" %></dd></div>
+      <div class="flex justify-between"><dt class="text-muted-foreground">Received</dt><dd><%= l(event.received_at, format: :long) %></dd></div>
+      <div class="flex justify-between"><dt class="text-muted-foreground">Processed at</dt><dd><%= event.processed_at ? l(event.processed_at, format: :long) : "—" %></dd></div>
+      <div class="flex justify-between">
+        <dt class="text-muted-foreground">Transaction</dt>
+        <dd>
+          <% if event.onramp_transaction %>
+            <%= link_to truncate(event.onramp_transaction.transaction_id, length: 20), transaction_path(event.onramp_transaction), class: "underline underline-offset-4" %>
+          <% else %>—<% end %>
+        </dd>
+      </div>
+      <% if event.processing_error.present? %>
+        <div class="pt-2"><%= ui_alert event.processing_error, variant: :destructive %></div>
+      <% end %>
+    </dl>
+    <div class="mt-4 border-t border-border pt-4">
+      <%= button_to "Reprocess", reprocess_admin_webhook_event_path(event), class: ui_btn_classes(variant: :outline, size: :sm) %>
+    </div>
+  <% end %>
+
+  <%= ui_card(title: "Payload") do %>
+    <%= render "shared/json", data: event.payload %>
+  <% end %>
+
+  <%= ui_link "← All events", admin_webhook_events_path, variant: :ghost, size: :sm %>
+</div>

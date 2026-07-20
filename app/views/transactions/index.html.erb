@@ -1,0 +1,23 @@
+<% content_for :title, "Transactions · Onramp" %>
+
+<div class="space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-2xl font-bold tracking-tight">Transactions</h1>
+    <%= button_to "Sync from Coinbase", sync_transactions_path, class: ui_btn_classes(variant: :outline, size: :sm) %>
+  </div>
+
+  <div class="flex gap-2">
+    <% [["All", nil], ["In progress", "in_progress"], ["Succeeded", "success"], ["Failed", "failed"]].each do |label, status| %>
+      <% active = params[:status] == status || (status.nil? && params[:status].blank?) %>
+      <%= link_to label, transactions_path(status: status),
+                  class: ui_btn_classes(variant: active ? :secondary : :ghost, size: :sm) %>
+    <% end %>
+  </div>
+
+  <% if @transactions.any? %>
+    <%= render "transactions/table", transactions: @transactions %>
+    <%= render "shared/pagination" %>
+  <% else %>
+    <%= render "shared/empty_state", message: "No transactions found", cta_label: "Top up wallet", cta_path: new_onramp_path %>
+  <% end %>
+</div>

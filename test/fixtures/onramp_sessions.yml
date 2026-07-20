@@ -1,0 +1,23 @@
+one:
+  user: one
+  partner_user_ref: u1-testref1
+  token: session-token-one
+  onramp_url: "https://pay-sandbox.coinbase.com/buy/select-asset?sessionToken=session-token-one"
+  client_ip: 127.0.0.1
+  wallet_address: "0x1111111111111111111111111111111111111111"
+  blockchains: [base]
+  assets: [USDC]
+  sandbox: true
+  expires_at: <%= 5.minutes.from_now %>
+
+two:
+  user: two
+  partner_user_ref: u2-testref2
+  token: session-token-two
+  onramp_url: "https://pay-sandbox.coinbase.com/buy/select-asset?sessionToken=session-token-two"
+  client_ip: 127.0.0.1
+  wallet_address: "0x2222222222222222222222222222222222222222"
+  blockchains: [base]
+  assets: [USDC]
+  sandbox: false
+  expires_at: <%= 5.minutes.from_now %>

@@ -1,0 +1,66 @@
+<% content_for :title, "#{t('profile.title')} · #{t('app.name')}" %>
+
+<div class="space-y-6">
+  <h1 class="text-2xl font-bold tracking-tight"><%= t('profile.title') %></h1>
+
+  <div class="grid gap-4 lg:grid-cols-2">
+    <%= ui_card(title: t('profile.preferences')) do %>
+      <%= form_with model: @profile, url: profile_path, method: :patch, class: "space-y-4" do |f| %>
+        <div class="space-y-2">
+          <%= ui_label t('fields.locale'), "user_profile_locale" %>
+          <%= ui_listbox "user_profile[locale]", locale_options, selected: @profile.locale, id: "user_profile_locale" %>
+        </div>
+        <div class="space-y-2">
+          <%= ui_label t('fields.theme'), "user_profile_theme" %>
+          <%= ui_listbox "user_profile[theme]", UserProfile.themes.keys.map { |theme| [t("theme.#{theme}"), theme] }, selected: @profile.theme, id: "user_profile_theme" %>
+        </div>
+        <div class="space-y-2">
+          <%= ui_label t('fields.timezone'), "user_profile_timezone" %>
+          <%= ui_listbox "user_profile[timezone]", [[t('profile.choose_timezone'), ""]] + ActiveSupport::TimeZone.all.map { |zone| [zone.to_s, zone.name] }, selected: @profile.timezone, id: "user_profile_timezone", placeholder: t('profile.choose_timezone') %>
+        </div>
+        <div class="space-y-2">
+          <%= ui_label t('fields.rows_per_page'), "user_profile_table_items_per_page" %>
+          <%= f.number_field :table_items_per_page, min: 5, max: 200, class: ui_input_classes %>
+        </div>
+        <%= f.submit t('actions.save'), class: ui_btn_classes %>
+      <% end %>
+    <% end %>
+
+    <div class="space-y-4">
+      <%= ui_card(title: t('dashboard.wallet'), description: t('dashboard.destination_wallet')) do %>
+        <div class="flex items-center justify-between gap-2">
+          <code class="rounded bg-muted px-2 py-1 text-sm"><%= @profile.user.account.masked_wallet %></code>
+          <div class="flex items-center gap-1">
+            <%= ui_copy_button(@profile.user.account.wallet) %>
+            <%= ui_link t('actions.edit'), edit_account_path, variant: :outline, size: :sm %>
+          </div>
+        </div>
+      <% end %>
+
+      <%= ui_card(title: t('profile.api_token'), description: t('profile.api_token_hint')) do %>
+        <div class="flex items-center justify-between gap-2">
+          <code class="break-all rounded bg-muted px-2 py-1 text-xs"><%= truncate(@profile.user.account.token, length: 24) %></code>
+          <%= ui_copy_button(@profile.user.account.token) %>
+        </div>
+      <% end %>
+
+      <%= ui_card(title: t('profile.linked_accounts'), description: t('profile.linked_accounts_hint')) do %>
+        <% accounts = @profile.user.oauth_accounts %>
+        <% if accounts.any? %>
+          <ul class="space-y-2 text-sm">
+            <% accounts.each do |acc| %>
+              <li class="flex items-center justify-between">
+                <span class="font-medium"><%= acc.provider %></span>
+                <span class="text-muted-foreground"><%= acc.uid %> · <%= t('profile.linked') %> <%= l(acc.created_at, format: :short) %></span>
+              </li>
+            <% end %>
+          </ul>
+        <% else %>
+          <p class="text-sm text-muted-foreground">
+            <%= t('profile.no_linked_accounts') %>
+          </p>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</div>

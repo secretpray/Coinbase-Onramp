@@ -1,0 +1,12 @@
+<%= ui_card(title: t('auth.resend_confirmation')) do %>
+  <%= form_for(resource, as: resource_name, url: confirmation_path(resource_name), html: { method: :post, class: "space-y-4" }) do |f| %>
+    <%= render "devise/shared/error_messages", resource: resource %>
+    <div class="space-y-2">
+      <%= ui_label t('fields.email'), "user_email" %>
+      <%= f.email_field :email, autofocus: true, autocomplete: "email",
+                        value: (resource.pending_reconfirmation? ? resource.unconfirmed_email : resource.email), class: ui_input_classes %>
+    </div>
+    <%= f.submit t('auth.resend'), class: ui_btn_classes(extra: "w-full") %>
+  <% end %>
+  <div class="mt-4 text-sm"><%= render "devise/shared/links" %></div>
+<% end %>

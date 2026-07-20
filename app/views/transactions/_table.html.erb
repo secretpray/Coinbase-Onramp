@@ -1,0 +1,31 @@
+<div class="overflow-x-auto rounded-xl border border-border">
+  <table class="w-full text-sm">
+    <thead>
+      <tr class="border-b border-border bg-muted/50 text-left text-muted-foreground">
+        <th class="px-4 py-3 font-medium">Date</th>
+        <th class="px-4 py-3 font-medium">Purchase</th>
+        <th class="px-4 py-3 font-medium">Network</th>
+        <th class="px-4 py-3 font-medium">Payment</th>
+        <th class="px-4 py-3 font-medium">Method</th>
+        <th class="px-4 py-3 font-medium">Status</th>
+        <th class="px-4 py-3"></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% transactions.each do |tx| %>
+        <tr class="border-b border-border last:border-0 hover:bg-muted/30">
+          <td class="px-4 py-3 whitespace-nowrap text-muted-foreground"><%= l(tx.created_at, format: :short) %></td>
+          <td class="px-4 py-3 whitespace-nowrap">
+            <%= tx.purchase_amount&.to_s("F") %> <%= tx.purchase_currency %>
+            <% if tx.sandbox? %><%= ui_badge "sandbox", variant: :warning %><% end %>
+          </td>
+          <td class="px-4 py-3"><%= tx.purchase_network %></td>
+          <td class="px-4 py-3 whitespace-nowrap"><%= number_to_currency(tx.payment_total, unit: "#{tx.payment_currency} ") %></td>
+          <td class="px-4 py-3"><%= tx.payment_method %></td>
+          <td class="px-4 py-3"><%= ui_status_badge(tx) %></td>
+          <td class="px-4 py-3 text-right"><%= ui_link "View", transaction_path(tx), variant: :ghost, size: :sm %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

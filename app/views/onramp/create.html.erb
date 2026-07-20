@@ -1,0 +1,25 @@
+<% content_for :title, "#{t('onramp.continue')} · #{t('app.name')}" %>
+
+<div class="mx-auto max-w-lg space-y-6">
+  <%= ui_card(title: t('onramp.session_ready'), description: t('onramp.session_ready_hint', expires_at: l(@session.expires_at, format: :short))) do %>
+    <div class="space-y-4" data-controller="popup" data-popup-url-value="<%= @onramp_url %>" data-popup-auto-value="true">
+      <div class="rounded-md bg-muted p-3 text-xs break-all text-muted-foreground"><%= @onramp_url %></div>
+
+      <div class="flex flex-col gap-2">
+        <%= ui_button t('onramp.open_widget'), data: { action: "popup#open" } %>
+        <%= link_to t('onramp.open_new_tab'), @onramp_url, target: "_blank", rel: "noopener", class: ui_btn_classes(variant: :outline) %>
+        <%= ui_link t('onramp.completed_purchase'), onramp_return_path(partner_user_ref: @session.partner_user_ref), variant: :ghost %>
+      </div>
+
+      <p class="hidden text-sm text-destructive" data-popup-target="blocked">
+        <%= t('onramp.popup_blocked') %>
+      </p>
+
+      <% if @session.sandbox? %>
+        <p class="text-xs text-muted-foreground">
+          <%= t('onramp.sandbox_card_hint') %>
+        </p>
+      <% end %>
+    </div>
+  <% end %>
+</div>

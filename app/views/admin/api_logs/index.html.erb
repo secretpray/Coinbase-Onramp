@@ -1,0 +1,49 @@
+<% content_for :title, "API logs · Onramp" %>
+
+<div class="space-y-6">
+  <h1 class="text-2xl font-bold tracking-tight">Coinbase API logs</h1>
+
+  <div class="flex flex-wrap gap-2">
+    <% ([["All", nil]] + ApiLog::SERVICES.map { |s| [s, s] }).each do |label, service| %>
+      <% active = params[:service] == service || (service.nil? && params[:service].blank?) %>
+      <%= link_to label, admin_api_logs_path(service: service),
+                  class: ui_btn_classes(variant: active ? :secondary : :ghost, size: :sm) %>
+    <% end %>
+  </div>
+
+  <% if @api_logs.any? %>
+    <div class="overflow-x-auto rounded-xl border border-border">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-border bg-muted/50 text-left text-muted-foreground">
+            <th class="px-4 py-3 font-medium">Time</th>
+            <th class="px-4 py-3 font-medium">Service</th>
+            <th class="px-4 py-3 font-medium">Method</th>
+            <th class="px-4 py-3 font-medium">URL</th>
+            <th class="px-4 py-3 font-medium">Status</th>
+            <th class="px-4 py-3 font-medium">ms</th>
+            <th class="px-4 py-3 font-medium">User</th>
+            <th class="px-4 py-3"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @api_logs.each do |log| %>
+            <tr class="border-b border-border last:border-0 hover:bg-muted/30">
+              <td class="px-4 py-3 whitespace-nowrap text-muted-foreground"><%= l(log.created_at, format: :short) %></td>
+              <td class="px-4 py-3"><%= ui_badge log.service, variant: :secondary %></td>
+              <td class="px-4 py-3 font-mono text-xs"><%= log.method %></td>
+              <td class="max-w-xs truncate px-4 py-3 font-mono text-xs"><%= log.url %></td>
+              <td class="px-4 py-3"><%= ui_badge(log.response_status || "ERR", variant: log.success? ? :success : :destructive) %></td>
+              <td class="px-4 py-3 text-muted-foreground"><%= log.duration_ms || "—" %></td>
+              <td class="px-4 py-3 text-muted-foreground"><%= log.user&.email || "—" %></td>
+              <td class="px-4 py-3 text-right"><%= ui_link "View", admin_api_log_path(log), variant: :ghost, size: :sm %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <%= render "shared/pagination" %>
+  <% else %>
+    <%= render "shared/empty_state", message: "No API calls logged yet" %>
+  <% end %>
+</div>

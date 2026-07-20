@@ -1,0 +1,32 @@
+<% content_for :title, "#{t('accounts.edit_title')} · #{t('app.name')}" %>
+
+<div class="mx-auto max-w-lg space-y-6">
+  <h1 class="text-2xl font-bold tracking-tight"><%= t('accounts.destination_wallet') %></h1>
+
+  <%= ui_card(title: t('accounts.current_address')) do %>
+    <div class="flex items-center justify-between gap-2">
+      <code class="rounded bg-muted px-2 py-1 text-sm"><%= @account.masked_wallet %></code>
+      <%= ui_copy_button(@account.wallet) %>
+    </div>
+    <% if @account.generated? %>
+      <%= ui_alert t('accounts.generated_warning'), variant: :destructive %>
+    <% end %>
+  <% end %>
+
+  <%= ui_card(title: t('accounts.replace_address'), description: t('accounts.replace_address_hint')) do %>
+    <%= form_with model: @account, url: account_path, method: :patch, class: "space-y-4" do |f| %>
+      <% if @account.errors[:wallet].any? %>
+        <%= ui_alert @account.errors[:wallet].to_sentence, variant: :destructive %>
+      <% end %>
+      <div class="space-y-2">
+        <%= ui_label t('accounts.new_address'), "account_wallet" %>
+        <%= f.text_field :wallet, value: "", placeholder: "0x...", class: ui_input_classes, autocomplete: "off" %>
+        <p class="text-xs text-muted-foreground"><%= t('accounts.address_hint') %></p>
+      </div>
+      <div class="flex gap-2">
+        <%= f.submit t('accounts.update'), class: ui_btn_classes %>
+        <%= ui_link t('actions.cancel'), profile_path, variant: :outline %>
+      </div>
+    <% end %>
+  <% end %>
+</div>

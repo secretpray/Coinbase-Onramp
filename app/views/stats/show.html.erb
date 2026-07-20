@@ -1,0 +1,33 @@
+<% content_for :title, "#{t('stats.title')} · Onramp" %>
+
+<div class="space-y-6">
+  <h1 class="text-2xl font-bold tracking-tight"><%= t("stats.title") %></h1>
+
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+    <%= ui_stat_card t("stats.funded_usd"), number_to_currency(@totals[:funded_usd]) %>
+    <%= ui_stat_card t("stats.purchases"), @totals[:purchases] %>
+    <%= ui_stat_card t("statuses.in_progress"), @totals[:in_progress] %>
+    <%= ui_stat_card t("statuses.failed"), @totals[:failed] %>
+    <%= ui_stat_card t("stats.fees_paid"), number_to_currency(@totals[:fees_usd]) %>
+  </div>
+
+  <% has_data = @totals[:purchases].positive? %>
+  <% if has_data %>
+    <div class="grid gap-4 lg:grid-cols-2">
+      <%= ui_card(title: t("stats.volume_30_days"), description: t("stats.volume_hint")) do %>
+        <%= render "shared/trend_chart", data: @volume_by_day, label: t("stats.volume_30_days") %>
+      <% end %>
+      <%= ui_card(title: t("stats.transactions_per_day"), description: t("stats.transactions_hint")) do %>
+        <%= render "shared/breakdown", data: @count_by_day.transform_keys { |date| l(date.to_date, format: :short) }, format: :count %>
+      <% end %>
+      <%= ui_card(title: t("stats.by_payment_method"), description: t("stats.breakdown_hint")) do %>
+        <%= render "shared/breakdown", data: @by_payment_method.transform_keys { |method| onramp_payment_method_label(method) }, format: :currency %>
+      <% end %>
+      <%= ui_card(title: t("stats.by_asset"), description: t("stats.asset_hint")) do %>
+        <%= render "shared/breakdown", data: @by_purchase_currency.transform_keys { |asset| onramp_asset_label(asset) }, format: :amount %>
+      <% end %>
+    </div>
+  <% else %>
+    <%= render "shared/empty_state", message: t("stats.empty"), cta_label: t("dashboard.top_up_wallet"), cta_path: new_onramp_path %>
+  <% end %>
+</div>

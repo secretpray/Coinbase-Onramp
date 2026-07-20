@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coinbase Onramp — вводная лекция для разработчиков</title>
+<style>
+  :root {
+    --bg: oklch(0.14 0.012 275);
+    --bg-soft: oklch(0.18 0.012 275);
+    --card: oklch(0.20 0.014 275);
+    --border: oklch(0.32 0.018 275);
+    --text: oklch(0.97 0.006 275);
+    --muted: oklch(0.76 0.018 275);
+    --dim: oklch(0.62 0.018 275);
+    --accent: oklch(0.60 0.24 265);
+    --accent-soft: oklch(0.60 0.24 265 / .14);
+    --green: oklch(0.72 0.17 145);
+    --green-soft: oklch(0.72 0.17 145 / .11);
+    --amber: oklch(0.78 0.16 80);
+    --amber-soft: oklch(0.78 0.16 80 / .11);
+    --red: oklch(0.68 0.20 25);
+    --red-soft: oklch(0.68 0.20 25 / .11);
+    --code-bg: oklch(0.12 0.012 275);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- сцена ---------- */
+  #deck { height: 100vh; width: 100vw; position: relative; }
+  .slide {
+    position: absolute; inset: 0;
+    display: none;
+    padding: 48px 7vw 70px;
+    overflow-y: auto; overflow-x: hidden;
+  }
+  .slide.active { display: flex; flex-direction: column; animation: fade .25s ease; }
+  .slide:focus { outline: none; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- типографика ---------- */
+  .kicker {
+    font-size: 13px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--accent); font-weight: 600; margin-bottom: 14px;
+  }
+  h1 { font-size: clamp(30px, 4.2vw, 52px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+  h2 { font-size: clamp(24px, 3vw, 38px); font-weight: 700; letter-spacing: -0.02em; margin-bottom: 16px; line-height: 1.15; }
+  h3 { font-size: 17px; font-weight: 600; margin-bottom: 8px; }
+  p  { color: var(--muted); font-size: clamp(15px, 1.3vw, 17px); line-height: 1.52; }
+  p + p { margin-top: 8px; }
+  .lead { font-size: clamp(17px, 1.6vw, 21px); color: var(--text); }
+  strong { color: var(--text); font-weight: 600; }
+  em { color: var(--text); font-style: normal; border-bottom: 2px solid var(--accent); }
+  ul { list-style: none; margin: 8px 0; }
+  ul li {
+    color: var(--muted); font-size: clamp(15px, 1.25vw, 16.5px); line-height: 1.45;
+    padding: 5px 0 5px 26px; position: relative;
+  }
+  ul li::before {
+    content: ""; position: absolute; left: 4px; top: 13px;
+    width: 8px; height: 8px; border-radius: 2px; background: var(--accent);
+  }
+  ul li strong { color: var(--text); }
+  a { color: #6e9bff; text-decoration: none; border-bottom: 1px solid rgba(110,155,255,.35); }
+  a:hover { border-bottom-color: #6e9bff; }
+  a:focus-visible, button:focus-visible {
+    outline: 3px solid var(--amber); outline-offset: 3px;
+  }
+
+  /* ---------- код ---------- */
+  pre {
+    background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 16px; margin: 10px 0; overflow-x: auto;
+    max-width: 100%; font-size: clamp(12px, 1vw, 14px); line-height: 1.5;
+  }
+  code, kbd {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  pre code { color: #e4e4e7; }
+  .c-cm { color: #71717a; }              /* комментарии */
+  .c-st { color: #86efac; }              /* строки */
+  .c-kw { color: #93c5fd; }              /* ключевые слова */
+  .c-fn { color: #fbbf24; }              /* методы */
+  .c-num { color: #f0abfc; }
+  p code, li code, td code {
+    background: var(--code-bg); border: 1px solid var(--border); border-radius: 6px;
+    padding: 1px 7px; font-size: .88em; color: #e4e4e7;
+  }
+
+  /* ---------- таблицы ---------- */
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: clamp(13px, 1.05vw, 15px); }
+  th { text-align: left; color: var(--dim); font-weight: 600; font-size: .82em; text-transform: uppercase; letter-spacing: .06em;
+       padding: 8px 12px; border-bottom: 1px solid var(--border); }
+  td { padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--muted); vertical-align: top; line-height: 1.42; }
+  td:first-child { color: var(--text); font-weight: 500; white-space: nowrap; }
+
+  /* ---------- callout-блоки ---------- */
+  .callout {
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 16px; margin: 12px 0; background: var(--card);
+  }
+  .callout .ttl { font-weight: 700; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .callout p { font-size: clamp(14px, 1.2vw, 16px); }
+  .callout.q   { border-color: oklch(0.60 0.24 265 / .55); background: var(--accent-soft); }
+  .callout.q .ttl { color: #6e9bff; }
+  .callout.why { border-color: oklch(0.72 0.17 145 / .50); background: var(--green-soft); }
+  .callout.why .ttl { color: var(--green); }
+  .callout.warn { border-color: oklch(0.78 0.16 80 / .55); background: var(--amber-soft); }
+  .callout.warn .ttl { color: var(--amber); }
+  .callout.danger { border-color: oklch(0.68 0.20 25 / .55); background: var(--red-soft); }
+  .callout.danger .ttl { color: var(--red); }
+
+  /* ---------- карточки / колонки ---------- */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 10px 0; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 10px 0; }
+  .grid2 > *, .grid3 > * { min-width: 0; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+  }
+  .card .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; border-radius: 8px; background: var(--accent-soft);
+    color: #6e9bff; font-weight: 700; font-size: 15px; margin-bottom: 10px;
+  }
+  .card p { font-size: clamp(13.5px, 1.15vw, 15.5px); }
+
+  /* ---------- flow-диаграмма ---------- */
+  .flow { display: flex; align-items: stretch; gap: 0; margin: 14px 0; flex-wrap: wrap; }
+  .flow .step {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 14px; flex: 1; min-width: 130px; text-align: center;
+    display: flex; flex-direction: column; justify-content: center; gap: 4px;
+  }
+  .flow .step .t { font-weight: 600; font-size: 14.5px; }
+  .flow .step .d { font-size: 12.5px; color: var(--dim); line-height: 1.4; }
+  .flow .arr { display: flex; align-items: center; padding: 0 10px; color: var(--accent); font-size: 22px; font-weight: 700; }
+  .flow .step.hl { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+
+  /* ---------- бейджи ---------- */
+  .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+    border: 1px solid var(--border); color: var(--muted); background: var(--card); margin: 2px 4px 2px 0;
+  }
+  .badge.b { color: #6e9bff; border-color: rgba(0,82,255,.4); background: var(--accent-soft); }
+  .badge.g { color: var(--green); border-color: rgba(34,197,94,.4); background: var(--green-soft); }
+  .badge.y { color: var(--amber); border-color: rgba(245,158,11,.4); background: var(--amber-soft); }
+  .badge.r { color: var(--red);   border-color: rgba(239,68,68,.4); background: var(--red-soft); }
+
+  /* ---------- title slide ---------- */
+  .slide.title-slide { justify-content: center; align-items: flex-start; }
+  .title-slide .big {
+    font-size: clamp(42px, 6.5vw, 84px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.02;
+    color: var(--text); max-width: 980px;
+  }
+  .title-slide .big strong { color: #6e9bff; }
+  .title-slide .sub { margin-top: 18px; font-size: clamp(16px, 1.6vw, 22px); color: var(--muted); max-width: 720px; }
+  .title-slide .meta { margin-top: 34px; display: flex; gap: 10px; flex-wrap: wrap; }
+
+  /* ---------- chrome (прогресс, навигация) ---------- */
+  #progress { position: fixed; top: 0; left: 0; height: 3px; background: var(--accent); width: 0; z-index: 50; transition: width .2s ease; }
+  #hud {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 22px; font-size: 13.5px; color: var(--dim);
+    background: linear-gradient(transparent, rgba(9,9,11,.92) 55%);
+    pointer-events: none;
+  }
+  #hud > * { pointer-events: auto; }
+  #hud .navbtns { display: flex; gap: 8px; }
+  #hud button {
+    background: var(--card); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 14px; font-size: 13.5px; cursor: pointer; font-weight: 500;
+  }
+  #hud button:hover { border-color: var(--accent); }
+  #slide-name { max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hint { position: fixed; bottom: 52px; right: 24px; color: var(--dim); font-size: 12px; z-index: 40; }
+
+  /* ---------- оглавление ---------- */
+  #toc {
+    position: fixed; inset: 0; z-index: 100; background: rgba(9,9,11,.96);
+    display: none; padding: 60px 10vw; overflow-y: auto;
+  }
+  #toc.open { display: block; }
+  #toc h2 { margin-bottom: 18px; }
+  #toc ol { list-style: none; columns: 2; column-gap: 48px; }
+  #toc li { padding: 7px 0; border-bottom: 1px solid var(--border); }
+  #toc .toc-link { width: 100%; padding: 4px 0; color: var(--muted); background: none; border: 0; font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
+  #toc .toc-link:hover { color: var(--text); }
+  #toc .toc-link .n { color: var(--accent); font-weight: 600; margin-right: 10px; font-size: 13px; }
+  #toc .close-hint { margin-top: 26px; color: var(--dim); font-size: 13px; }
+
+  @media (max-width: 900px) {
+    .grid2, .grid3 { grid-template-columns: 1fr; }
+    #toc ol { columns: 1; }
+    .flow .arr { transform: rotate(90deg); padding: 4px 0; }
+    .flow { flex-direction: column; }
+    table { display: block; overflow-x: auto; }
+    .slide { padding: 42px 6vw 84px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+  @media print {
+    body { overflow: visible; }
+    .slide { position: static; display: block !important; page-break-after: always; height: auto; }
+    #hud, #progress, .hint, #toc { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress" role="progressbar" aria-label="Прогресс презентации" aria-valuemin="1"></div>
+
+<div id="deck">
+
+<!-- ============ 1. ТИТУЛ ============ -->
+<section class="slide title-slide" data-name="Титул">
+  <div class="kicker">Вводная лекция для разработчиков</div>
+  <div class="big">Coinbase Onramp:<br><strong>от фиата к крипте</strong></div>
+  <p class="sub">Как устроена покупка криптовалюты за обычные деньги: кошелёк и сеть, Hosted и Headless, JWT, session token, статусы, вебхуки, сверка и безопасный выход в production.</p>
+  <div class="meta">
+    <span class="badge b">Ментальная модель</span><span class="badge b">CDP API v1 + v2</span><span class="badge g">Sandbox + Faucet + Production</span>
+    <span class="badge">50–70 минут</span><span class="badge">код + демо</span>
+  </div>
+  <p style="margin-top:18px; font-size:13px; color:var(--dim)">Проверено по документации Coinbase Developer Platform: 20 июля 2026 года.</p>
+  <p style="margin-top:40px; font-size:14px; color:var(--dim)">Управление: <code>←</code> <code>→</code> или пробел · <code>O</code> — оглавление · ссылка на слайд: <code>#5</code> в адресной строке</p>
+</section>
+
+<!-- ============ 2. ЧТО ТАКОЕ ONRAMP ============ -->
+<section class="slide" data-name="Что такое onramp">
+  <div class="kicker">Введение</div>
+  <h2>Что вообще такое «onramp»?</h2>
+  <p class="lead"><strong>Fiat onramp</strong> — сервис, который позволяет купить криптовалюту за обычные деньги (фиат: USD, EUR и другие валюты) и отправить её на указанный кошелёк.</p>
+  <p style="margin-top:12px">Аналогия: обменник в аэропорту. Вы отдаёте доллары, получаете евро. Только обменник — это Coinbase, «евро» — это USDC, а «окошко кассира» — виджет, который мы открываем пользователю.</p>
+  <div class="callout why" style="margin-top:22px">
+    <div class="ttl">💡 Зачем нам посредник</div>
+    <p>Продажа криптовалюты затрагивает KYC (проверку личности), AML (противодействие отмыванию денег), защиту платёжных данных, лицензии и антифрод. Значительную часть этого процесса выполняет <strong>Coinbase</strong>. Наше приложение не должно получать PAN и CVC карты.</p>
+  </div>
+  <div class="callout q">
+    <div class="ttl">❓ Частый вопрос: «почему нельзя просто принять карту через Stripe?»</div>
+    <p>Обычный эквайринг принимает платёж, но не решает весь путь «фиат → криптоактив → блокчейн». Onramp-провайдер соединяет оплату, проверки пользователя, покупку и отправку актива. Это уменьшает нашу зону ответственности, но не отменяет требования к безопасности собственного приложения.</p>
+  </div>
+  <p style="margin-top:18px; font-size:14px">Источник: <a href="https://docs.cdp.coinbase.com/onramp/onramp-overview">Onramp overview</a></p>
+</section>
+
+<!-- ============ ОСНОВЫ: АКТИВ, СЕТЬ, АДРЕС ============ -->
+<section class="slide" data-name="Минимум крипто-терминов">
+  <div class="kicker">База перед архитектурой</div>
+  <h2>Актив, сеть и адрес: три разные вещи</h2>
+  <div class="grid3">
+    <div class="card"><div class="num">1</div><h3>Актив</h3><p>То, что покупают: например, <strong>USDC</strong> или <strong>ETH</strong>. Тикер сам по себе не определяет, по какой сети пойдёт перевод.</p></div>
+    <div class="card"><div class="num">2</div><h3>Сеть</h3><p>Блокчейн, в котором перемещается актив: например, <strong>Base</strong> или <strong>Ethereum</strong>. От сети зависят комиссии и совместимость.</p></div>
+    <div class="card"><div class="num">3</div><h3>Адрес</h3><p>Публичный идентификатор кошелька-получателя. Он не является приватным ключом, но должен быть валиден для выбранной сети.</p></div>
+  </div>
+  <div class="callout danger">
+    <div class="ttl">Критическая связка</div>
+    <p>Coinbase отправляет <strong>конкретный актив по конкретной сети на конкретный адрес</strong>. Ошибка в сети или адресе может сделать средства недоступными. Поэтому допустимые пары адрес + сеть задаются на сервере при создании session token.</p>
+  </div>
+  <div class="callout q">
+    <div class="ttl">Custodial и self-custody</div>
+    <p>В Coinbase-аккаунте ключами управляет Coinbase (custodial). В self-custody кошельке ключами управляет пользователь или наше wallet-решение. Onramp может отправить купленную криптовалюту на внешний адрес.</p>
+  </div>
+</section>
+
+<!-- ============ ВАРИАНТЫ ИНТЕГРАЦИИ ============ -->
+<section class="slide" data-name="Hosted, Headless и версии API">
+  <div class="kicker">Выбираем поверхность</div>
+  <h2>Hosted и Headless решают одну задачу по-разному</h2>
+  <table>
+    <tr><th></th><th>Coinbase-hosted</th><th>Headless Onramp</th></tr>
+    <tr><td>Интерфейс</td><td>Пользователь уходит на страницу Coinbase в popup или новой вкладке</td><td>Apple Pay / Google Pay встраиваются в наше приложение через платёжную ссылку</td></tr>
+    <tr><td>Ответственность</td><td>Coinbase контролирует большую часть UX и проверки пользователя</td><td>Мы строим больше UX, подтверждаем email/телефон и выполняем дополнительные требования</td></tr>
+    <tr><td>Когда выбирать</td><td>Быстрый запуск, широкий набор методов оплаты, наш текущий demo</td><td>Нативный checkout и больший контроль, когда команда готова к более сложной интеграции</td></tr>
+  </table>
+  <div class="grid2">
+    <div class="callout q" style="margin:0"><div class="ttl">API v1</div><p>Session token, Hosted URL, config/options/quote и Transaction Status. На этом пути построено текущее Rails-приложение.</p></div>
+    <div class="callout why" style="margin:0"><div class="ttl">API v2</div><p>Новые session/order endpoints для Hosted UI и Headless-сценариев. Это развитие API, а не автоматическая замена всей v1-поверхности.</p></div>
+  </div>
+  <p style="font-size:14px">Источники: <a href="https://docs.cdp.coinbase.com/onramp/onramp-overview">варианты интеграции</a> · <a href="https://docs.cdp.coinbase.com/api-reference/v2/rest-api/onramp/onramp">Onramp v2</a></p>
+</section>
+
+<!-- ============ 3. РОЛИ ============ -->
+<section class="slide" data-name="Три участника">
+  <div class="kicker">Введение</div>
+  <h2>Три участника процесса</h2>
+  <div class="grid3">
+    <div class="card">
+      <div class="num">1</div>
+      <h3>Пользователь</h3>
+      <p>Инициирует покупку, проходит требуемые проверки у Coinbase, выбирает доступный способ оплаты и получает криптовалюту <strong>на заданный адрес</strong>.</p>
+    </div>
+    <div class="card">
+      <div class="num">2</div>
+      <h3>Наш бэкенд (Rails)</h3>
+      <p>Аутентифицирует пользователя, подписывает запросы JWT, создаёт <strong>session token</strong>, открывает Hosted UI, принимает <strong>вебхуки</strong> и сверяет статусы. Демо также ведёт условный внутренний баланс.</p>
+    </div>
+    <div class="card">
+      <div class="num">3</div>
+      <h3>Coinbase (CDP)</h3>
+      <p>Coinbase Developer Platform. Hosted UI или Headless API, проверки пользователя, обработка оплаты, on-chain отправка, вебхуки и API состояния транзакций.</p>
+    </div>
+  </div>
+  <div class="callout warn" style="margin-top:20px">
+    <div class="ttl">⚠️ Важно понять сразу</div>
+    <p>В Hosted-сценарии мы не обрабатываем карточные данные. Мы создаём безопасную сессию, отправляем пользователя в Coinbase, затем проверяем результат через вебхуки и API. При этом безопасность нашей авторизации, адреса кошелька и локального учёта остаётся нашей ответственностью.</p>
+  </div>
+</section>
+
+<!-- ============ 4. ЖИЗНЕННЫЙ ЦИКЛ ============ -->
+<section class="slide" data-name="Жизненный цикл покупки">
+  <div class="kicker">Общая картина</div>
+  <h2>Жизненный цикл одной покупки</h2>
+  <div class="flow">
+    <div class="step"><div class="t">1. Клик</div><div class="d">«Пополнить баланс» на нашем сайте</div></div>
+    <div class="arr">→</div>
+    <div class="step hl"><div class="t">2. Session token</div><div class="d">Наш бэкенд → Coinbase API (с JWT)</div></div>
+    <div class="arr">→</div>
+    <div class="step"><div class="t">3. Виджет</div><div class="d">Popup pay.coinbase.com: KYC + оплата</div></div>
+    <div class="arr">→</div>
+    <div class="step"><div class="t">4. On-chain</div><div class="d">Coinbase отправляет крипту на адрес юзера</div></div>
+    <div class="arr">→</div>
+    <div class="step hl"><div class="t">5. Состояние</div><div class="d">Вебхук + API → обновляем локальную запись</div></div>
+  </div>
+  <div class="grid2" style="margin-top:22px">
+    <div class="card">
+      <h3>Что делает наше приложение</h3>
+      <p>До покупки: проверяет пользователя и адрес, создаёт session token. После покупки: проверяет подпись вебхука, сохраняет событие, обновляет транзакцию и периодически сверяется с Coinbase.</p>
+    </div>
+    <div class="card">
+      <h3>Почему нельзя обещать точное время</h3>
+      <p>Скорость зависит от метода оплаты, проверок риска, сети и загрузки блокчейна. Поэтому UI должен показывать состояние операции, а не считать редирект доказательством успеха.</p>
+    </div>
+  </div>
+  <div class="callout q">
+    <div class="ttl">❓ Частый вопрос: «деньги приходят нам или пользователю?»</div>
+    <p><strong>На адрес, зафиксированный в сессии.</strong> В этом demo Coinbase не переводит средства на кошелёк приложения. Поле «баланс» в нашей БД учебное и не является доказательством on-chain владения. В production источником истины служит фактическое состояние целевого кошелька и подтверждённая транзакция.</p>
+  </div>
+</section>
+
+<!-- ============ SETUP ============ -->
+<section class="slide" data-name="Первый запуск и три ограничения">
+  <div class="kicker">Практика · до первого клика</div>
+  <h2>Три ограничения — три разные настройки</h2>
+  <table>
+    <tr><th>Что настраиваем</th><th>Где</th><th>Что проверяет</th></tr>
+    <tr><td><strong>Secret API Key IP allowlist</strong></td><td>API Keys → Secret API Key → Edit Key</td><td>Исходящий IP <em>нашего Rails-сервера</em> при вызове CDP API</td></tr>
+    <tr><td><strong>Domain Allowlist</strong></td><td>Payments → Onramp &amp; Offramp</td><td>Домен <code>redirectUrl</code>, куда Coinbase вернёт пользователя</td></tr>
+    <tr><td><strong><code>clientIp</code></strong></td><td>Поле Session Token API</td><td>IP конечного пользователя; private/loopback Coinbase не принимает</td></tr>
+  </table>
+  <div class="grid2" style="margin-top:18px">
+    <div class="callout why" style="margin:0">
+      <div class="ttl">Локальная разработка</div>
+      <p>Для Secret API Key достаточно <strong>Opt-out of IP allowlisting</strong>. В <code>.env</code> используем <code>ONRAMP_DEV_CLIENT_IP=192.0.2.1</code> — официальный local placeholder, не IP ключа.</p>
+    </div>
+    <div class="callout warn" style="margin:0">
+      <div class="ttl">Не путать</div>
+      <p><code>Wallets → Clients</code> относится к Wallet SDK. Он не исправляет ни ошибку API key, ни <code>Invalid returnTo</code>.</p>
+    </div>
+  </div>
+  <p style="margin-top:16px; font-size:14px">Запуск: <code>cp .env.example .env</code> → <code>bin/setup --skip-server</code> → <code>bin/dev</code>. Полный runbook: <code>docs/INITIAL_SETUP.md</code>.</p>
+  <p style="font-size:14px">Источники: <a href="https://docs.cdp.coinbase.com/onramp/security-requirements">Onramp Security Requirements</a> · <a href="https://docs.cdp.coinbase.com/get-started/authentication/security-best-practices">API key security</a></p>
+</section>
+
+<!-- ============ 5. JWT ЗАЧЕМ ============ -->
+<section class="slide" data-name="JWT: зачем и как">
+  <div class="kicker">Аутентификация</div>
+  <h2>JWT: как Coinbase узнаёт, что запрос — наш</h2>
+  <p class="lead">Любой запрос к CDP API подписывается <strong>JWT</strong> (JSON Web Token) — он кладётся в заголовок <code>Authorization: Bearer &lt;jwt&gt;</code>.</p>
+  <p style="margin-top:10px">JWT — это «подписанное удостоверение»: JSON с данными (кто, куда, когда) + <strong>подпись</strong> нашим приватным ключом. Coinbase проверяет подпись публичной частью ключа. Подделать нельзя — приватный ключ есть только у нас.</p>
+  <ul>
+    <li>Алгоритм — <strong>EdDSA</strong> (кривая Ed25519). Не RSA, не HMAC.</li>
+    <li>Пара ключей генерируется в <strong>CDP Portal</strong> → <em>API Keys → Secret API Key</em>. Публичная часть остаётся у Coinbase, секретная — у нас в env.</li>
+    <li>Токен живёт <strong>≤ 2 минут</strong> и привязан к конкретному запросу (claim <code>uri</code>).</li>
+  </ul>
+  <div class="callout why">
+    <div class="ttl">💡 Почему не обычный API-key в заголовке</div>
+    <p>Secret API Key не отправляется в каждом запросе. Вместо него сервер выпускает короткоживущий, привязанный к URI токен. Это сужает окно повторного использования, но не отменяет защиту и ротацию исходного ключа.</p>
+  </div>
+  <p style="margin-top:14px; font-size:14px">Источник: <a href="https://docs.cdp.coinbase.com/get-started/authentication/jwt-authentication">JWT Authentication</a></p>
+</section>
+
+<!-- ============ 6. JWT КОД ============ -->
+<section class="slide" data-name="JWT: код и грабли">
+  <div class="kicker">Аутентификация</div>
+  <h2>JWT изнутри: структура и код</h2>
+  <div class="grid2">
+    <div>
+      <h3>Header</h3>
+      <pre><code>{ <span class="c-st">"alg"</span>: <span class="c-st">"EdDSA"</span>, <span class="c-st">"typ"</span>: <span class="c-st">"JWT"</span>,
+  <span class="c-st">"kid"</span>: KEY_ID,              <span class="c-cm"># id нашего ключа</span>
+  <span class="c-st">"nonce"</span>: SecureRandom.<span class="c-fn">hex</span>(<span class="c-num">16</span>) }</code></pre>
+      <h3 style="margin-top:14px">Claims (тело)</h3>
+      <pre><code>{ <span class="c-st">"sub"</span>: KEY_ID, <span class="c-st">"iss"</span>: <span class="c-st">"cdp"</span>,
+  <span class="c-st">"aud"</span>: [<span class="c-st">"cdp_service"</span>],
+  <span class="c-st">"nbf"</span>: now, <span class="c-st">"exp"</span>: now + <span class="c-num">120</span>,
+  <span class="c-st">"uri"</span>: <span class="c-st">"POST api.developer.coinbase.com/onramp/v1/token"</span> }</code></pre>
+    </div>
+    <div>
+      <h3>Наша реализация</h3>
+      <pre><code><span class="c-kw">class</span> <span class="c-fn">Coinbase::JwtGenerator</span>
+  <span class="c-kw">def</span> <span class="c-fn">call</span>(method:, path:)
+    key  = Ed25519::SigningKey.<span class="c-fn">new</span>(seed)
+    JWT.<span class="c-fn">encode</span>(claims, key, <span class="c-st">"EdDSA"</span>,
+             headers)
+  <span class="c-kw">end</span>
+<span class="c-kw">end</span>
+<span class="c-cm"># app/services/coinbase/jwt_generator.rb</span></code></pre>
+      <p style="font-size:14px">Rails-код декодирует base64-секрет, берёт 32-байтовый seed и создаёт <code>Ed25519::SigningKey</code>. Для <code>jwt</code> 3.x используются <code>jwt-eddsa</code> и <code>ed25519</code>.</p>
+    </div>
+  </div>
+  <div class="callout danger">
+    <div class="ttl">🚨 Грабля №1: claim <code>uri</code></div>
+    <p>Формат строго <code>METHOD host/path</code> — <strong>без</strong> <code>https://</code>, без query-параметров, метод заглавными. Малейшее расхождение с реальным запросом = <code>401 Unauthorized</code>. Это причина №1 ошибок при интеграции. У нас uri собирается из тех же method/path, что и в HTTP-запрос — рассинхрон невозможен.</p>
+  </div>
+  <p style="font-size:14px">Диагностика ключа вне приложения: <a href="https://docs.cdp.coinbase.com/get-started/authentication/cdpcurl"><strong>cdpcurl</strong></a>.</p>
+</section>
+
+<!-- ============ 7. SESSION TOKEN ============ -->
+<section class="slide" data-name="Session token">
+  <div class="kicker">Шаг 2 · Ядро флоу</div>
+  <h2>Session token — пропуск в виджет</h2>
+  <p class="lead">Прежде чем показать виджет, бэкенд запрашивает у Coinbase <strong>одноразовый session token</strong>. Он «зашивает» в сессию адрес кошелька пользователя, сети и его IP.</p>
+  <pre><code><span class="c-cm"># Наш бэкенд → Coinbase (подписано JWT)</span>
+<span class="c-kw">POST</span> https://api.developer.coinbase.com/onramp/v1/token
+
+{ <span class="c-st">"addresses"</span>: [{ <span class="c-st">"address"</span>: <span class="c-st">"0xabc...def"</span>,
+                   <span class="c-st">"blockchains"</span>: [<span class="c-st">"base"</span>] }],
+  <span class="c-st">"assets"</span>:      [<span class="c-st">"USDC"</span>, <span class="c-st">"ETH"</span>],
+  <span class="c-st">"clientIp"</span>:    <span class="c-st">"203.0.113.7"</span> }    <span class="c-cm"># ← РЕАЛЬНЫЙ IP пользователя!</span>
+
+<span class="c-cm"># Ответ:</span>
+{ <span class="c-st">"token"</span>: <span class="c-st">"MWI0Yj...ZDUw"</span>, <span class="c-st">"channel_id"</span>: <span class="c-st">""</span> }</code></pre>
+  <div class="grid2">
+    <div class="callout q" style="margin:0">
+      <div class="ttl">❓ Зачем вообще токен, почему не открыть виджет сразу?</div>
+      <p>Токен связывает сессию с разрешёнными адресами и сетями и не раскрывает CDP Secret API Key браузеру. Endpoint выдачи токена всё равно обязан требовать нашу авторизацию и проверять права на кошелёк.</p>
+    </div>
+    <div class="callout warn" style="margin:0">
+      <div class="ttl">⚠️ Два жёстких ограничения</div>
+      <p><strong>Токен живёт 5 минут</strong> — генерируем только в момент клика «Пополнить», никакого кэша. <strong>Одноразовый</strong> — повторное использование отклоняется.</p>
+    </div>
+  </div>
+  <div class="callout danger">
+    <div class="ttl">🚨 clientIp — только реальный IP пользователя</div>
+    <p>Coinbase использует его для фрод-проверок и гео-ограничений. Частая ошибка: взять <code>X-Forwarded-For</code> как есть и отправить <code>"10.0.0.1, 8.8.8.8"</code> — запрос отклоняется. В Rails правильно — <code>request.remote_ip</code> (умеет корректно разбирать цепочку прокси).</p>
+  </div>
+  <div class="callout danger">
+    <div class="ttl">🚨 На localhost этот же clientIp — приватный</div>
+    <p><code>request.remote_ip</code> на локальной машине — <code>::1</code>/<code>127.0.0.1</code>, и Coinbase отвечает <code>400 InvalidRequest: private IP addresses are not allowed</code>. Это не баг приложения, а честная реакция API. В <code>Rails.env.development?</code> добавлен обход: <code>ONRAMP_DEV_CLIENT_IP=192.0.2.1</code> — официальный local placeholder из Quickstart — подставляется вместо <code>request.remote_ip</code>. Это только development и не IP allowlist ключа; в проде оверрайд невозможен.</p>
+  </div>
+  <div class="callout warn">
+    <div class="ttl">Проверка в нашем demo</div>
+    <p>Сервер передаёт выбранную допустимую пару в Session Token и сохраняет её снимок вместе с адресом. Демо принимает только <strong>USDC или ETH + Base/Ethereum</strong>, потому что хранит EVM-адрес. Bitcoin и Solana требуют адресов другого формата и отдельного флоу.</p>
+  </div>
+  <p style="margin-top:12px; font-size:14px">Источник: <a href="https://docs.cdp.coinbase.com/api-reference/rest-api/onramp-offramp/create-session-token">Create session token</a> · код: <code>app/services/coinbase/create_session_token.rb</code></p>
+</section>
+
+<!-- ============ 8. URL ВИДЖЕТА ============ -->
+<section class="slide" data-name="URL виджета">
+  <div class="kicker">Шаг 3 · Открываем виджет</div>
+  <h2>Собираем URL виджета</h2>
+  <pre><code><span class="c-cm"># production</span>
+https://pay.coinbase.com/buy/select-asset?sessionToken=MWI0Yj...
+<span class="c-cm"># Hosted Guest Checkout sandbox (не testnet)</span>
+https://pay-sandbox.coinbase.com/buy/select-asset?sessionToken=MWI0Yj...</code></pre>
+  <table>
+    <tr><th>Параметр</th><th>Зачем</th></tr>
+    <tr><td><code>sessionToken</code></td><td>Обязателен. Тот самый одноразовый токен из прошлого шага.</td></tr>
+    <tr><td><code>partnerUserRef</code></td><td>Наша метка пользователя (до 50 символов, например <code>"user-42"</code>). По ней потом запрашиваем историю транзакций через Transaction Status API. Кладём всегда.</td></tr>
+    <tr><td><code>redirectUrl</code></td><td>Куда вернуть пользователя после оплаты. Домен добавляется в Payments → Onramp &amp; Offramp, не в Wallets → Clients и не в IP allowlist ключа. Сверяем exact scheme, host и port из <code>ONRAMP_APP_HOST</code>.</td></tr>
+    <tr><td><code>defaultAsset</code> / <code>defaultNetwork</code></td><td>Предвыбор: <code>USDC</code> + <code>base</code> (дешёвые комиссии).</td></tr>
+    <tr><td><code>presetFiatAmount</code> + <code>fiatCurrency</code></td><td>Предзаполненная сумма, напр. <code>25</code> + <code>USD</code>.</td></tr>
+    <tr><td><code>defaultPaymentMethod</code></td><td>Напр. <code>CARD</code> / <code>APPLE_PAY</code>.</td></tr>
+  </table>
+  <div class="callout q">
+    <div class="ttl">❓ Popup или iframe?</div>
+    <p>Для <strong>Coinbase-hosted</strong> используйте popup или новую вкладку: этот виджет нельзя помещать в iframe, а мобильный WebView может ломать Passkeys/WebAuthn. Это не относится к специальной платёжной ссылке Headless Onramp, у которой свои правила встраивания.</p>
+  </div>
+  <div class="callout danger">
+    <div class="ttl">🚨 «Popup заблокирован»? Проверьте сначала allowlist, не блокировщик</div>
+    <p>Наш попап открывается автоматически при загрузке страницы (не из прямого клика), поэтому браузер иногда действительно блокирует его — но чаще под подозрением попадает не то. Если и попап, и «Open in a new tab instead» одинаково показывают <code>Invalid returnTo param: domain not allowed.</code> — это не блокировщик. Проверяем exact origin <code>redirectUrl</code> в Payments → Onramp &amp; Offramp Domain Allowlist; IP allowlist ключа и Wallets → Clients тут не помогают. Отличить просто: настоящая блокировка попапа не трогает вкладку, открытую вручную.</p>
+  </div>
+  <p style="font-size:14px">Источник: <a href="https://docs.cdp.coinbase.com/onramp/reference">Onramp API Reference</a> · код: <code>app/services/coinbase/build_onramp_url.rb</code></p>
+</section>
+
+<!-- ============ 9. ЧТО ВИДИТ ПОЛЬЗОВАТЕЛЬ ============ -->
+<section class="slide" data-name="Что видит пользователь">
+  <div class="kicker">Шаг 3 · Открываем виджет</div>
+  <h2>Что происходит внутри виджета</h2>
+  <div class="flow">
+    <div class="step"><div class="t">Выбор актива</div><div class="d">USDC / ETH, сеть base — предвыбраны нами в URL</div></div>
+    <div class="arr">→</div>
+    <div class="step"><div class="t">Сумма</div><div class="d">$25 → котировка: сколько USDC выйдет, все комиссии видны</div></div>
+    <div class="arr">→</div>
+    <div class="step"><div class="t">KYC</div><div class="d">первый раз: имя, адрес, документ; дальше — быстрее</div></div>
+    <div class="arr">→</div>
+    <div class="step"><div class="t">Оплата</div><div class="d">карта / Apple Pay / Coinbase-аккаунт</div></div>
+    <div class="arr">→</div>
+    <div class="step"><div class="t">Done</div><div class="d">redirect обратно к нам (redirectUrl)</div></div>
+  </div>
+  <div class="grid2" style="margin-top:20px">
+    <div class="card">
+      <h3>Гостевой режим и Coinbase-аккаунт</h3>
+      <p>Hosted UI поддерживает вход Coinbase; sandbox отдельно тестирует Guest Checkout. Current overview содержит дата-квалифицированное предупреждение о Guest Checkout и направляет к Headless API. Возможности нельзя обещать без текущего onboarding и Config/Options API.</p>
+    </div>
+    <div class="card">
+      <h3>Лимиты гостевого режима</h3>
+      <p>Для стандартного гостевого режима документация указывает базовый лимит около <strong>$500 в неделю</strong> и минимум <strong>$5</strong>, но продуктовые лимиты могут отличаться. Доступные сети, активы и методы нужно получать через Config/Options API, а не хранить как вечную константу.</p>
+    </div>
+  </div>
+  <div class="callout q">
+    <div class="ttl">❓ Кто видит карту пользователя?</div>
+    <p>В Hosted UI карточные реквизиты вводятся на стороне Coinbase, и наш сервер не должен получать PAN/CVC. Это существенно сокращает платёжный контур, но не даёт автоматического освобождения от всех требований безопасности и комплаенса.</p>
+  </div>
+  <p style="font-size:14px">Источник: <a href="https://docs.cdp.coinbase.com/onramp/coinbase-hosted-onramp/overview">Coinbase-hosted Onramp overview</a></p>
+</section>
+
+<!-- ============ 10. ВЕБХУКИ: ЧТО ЭТО ============ -->
+<section class="slide" data-name="Вебхуки: что это">
+  <div class="kicker">Шаг 5 · Получаем результат</div>
+  <h2>Вебхуки: Coinbase сам звонит нам</h2>
+  <p class="lead">Операция асинхронна: пользователь может закрыть окно, а платёж и on-chain отправка завершаются позже. Coinbase <strong>отправляет HTTP POST</strong> на наш endpoint при событиях транзакции.</p>
+  <p style="margin-top:10px">Аналогия: вы не звоните в почтовое отделение каждый час — почтальон сам звонит в дверь, когда посылка пришла. Вебхук — это тот же звонок, только HTTP-запросом на наш URL.</p>
+  <div class="grid3" style="margin-top:16px">
+    <div class="card"><span class="badge b">created</span><p style="margin-top:8px">Событие: транзакция появилась</p></div>
+    <div class="card"><span class="badge y">updated</span><p style="margin-top:8px">Событие: данные или состояние изменились</p></div>
+    <div class="card"><span class="badge g">success</span><p style="margin-top:8px">Событие: операция завершилась успешно</p></div>
+  </div>
+  <p style="text-align:center; margin:4px 0 10px; color:var(--dim)">Событие не равно статусу внутри payload:</p>
+  <div class="grid2" style="margin-top:0">
+    <div class="card"><span class="badge y">IN_PROGRESS</span><p style="margin-top:8px">Ждём следующего события или сверки</p></div>
+    <div class="card"><span class="badge r">FAILED</span><p style="margin-top:8px">Терминальный неуспех; причину сохраняем для поддержки</p></div>
+  </div>
+  <div class="callout warn">
+    <div class="ttl">⚠️ Вебхук — это публичный URL. Его может дёрнуть кто угодно.</div>
+    <p>Поэтому <strong>каждый вебхук подписан</strong>, и первое, что мы делаем — проверяем подпись. Иначе любой мог бы «начислить» себе баланс одним curl'ом. Подписи — следующий слайд.</p>
+  </div>
+  <p style="font-size:14px">Источник: <a href="https://docs.cdp.coinbase.com/webhooks/onramp">Onramp &amp; Offramp Webhooks</a></p>
+</section>
+
+<!-- ============ 11. ВЕБХУКИ: НАСТРОЙКА ============ -->
+<section class="slide" data-name="Вебхуки: настройка">
+  <div class="kicker">Шаг 5 · Получаем результат</div>
+  <h2>Как подключить подписку на вебхуки</h2>
+  <p>Один из документированных способов создать и управлять подпиской — <strong>CDP CLI</strong>:</p>
+  <pre><code><span class="c-cm"># 1. Установить CLI и выбрать окружение</span>
+npm install -g @coinbase/cdp-cli
+cdp env live --key-file ./cdp_api_key.json
+
+<span class="c-cm"># 2. Создать подписку на 4 события onramp</span>
+cdp data webhooks subscriptions create \
+  description=<span class="c-st">"Onramp status"</span> \
+  <span class="c-st">'eventTypes:=["onramp.transaction.created","onramp.transaction.updated",</span>
+  <span class="c-st">"onramp.transaction.success","onramp.transaction.failed"]'</span> \
+  target.url=<span class="c-st">https://OUR-DOMAIN/webhooks/coinbase</span> \
+  target.method=POST <span class="c-st">'labels:={}'</span> isEnabled=true</code></pre>
+  <pre><code><span class="c-cm"># Ответ — вот он, секрет подписи, показывается ОДИН раз:</span>
+{ <span class="c-st">"metadata"</span>: { <span class="c-st">"secret"</span>: <span class="c-st">"whsec_..."</span> }, ... }</code></pre>
+  <div class="callout danger">
+    <div class="ttl">🚨 Секрет сразу — в env</div>
+    <p>Сохраняем <code>metadata.secret</code> как <code>ONRAMP_WEBHOOK_SECRET</code>. Не выводим его в логи и не коммитим в git. При компрометации секрет нужно ротировать.</p>
+  </div>
+  <div class="callout warn">
+    <div class="ttl">⚠️ Подписку могут отключить</div>
+    <p>Ошибки доставки приводят к повторным попыткам и могут оставить систему без своевременных событий. Мониторьте <code>isEnabled</code>, ошибки обработки и возраст последнего события; после восстановления запускайте сверку через Transaction API.</p>
+  </div>
+  <div class="callout q">
+    <div class="ttl">Sandbox не доказывает webhook-доставку</div>
+    <p>Официальный пример подписки создаётся в <code>cdp env live</code>. Документация не обещает, что mock-покупка Hosted Sandbox пришлёт событие. Simulator проверяет наш receiver; публичный HTTPS endpoint и Live-подписка проверяют границу Coinbase → наш сервер.</p>
+  </div>
+  <p style="font-size:14px">Источник: <a href="https://docs.cdp.coinbase.com/webhooks/onramp">создание Onramp-подписки</a></p>
+</section>
+
+<!-- ============ 12. ПОДПИСЬ ВЕБХУКА ============ -->
+<section class="slide" data-name="Проверка подписи">
+  <div class="kicker">Безопасность</div>
+  <h2>Проверка подписи вебхука</h2>
+  <p>Заголовок <code>X-Hook0-Signature</code> выглядит так:</p>
+  <pre><code>t=1700000000,h=content-type x-hook0-id,v1=def456...</code></pre>
+  <div class="grid2">
+    <div>
+      <h3>Что проверяем по текущей схеме v1</h3>
+      <pre><code>expected = OpenSSL::HMAC.<span class="c-fn">hexdigest</span>(
+  <span class="c-st">"SHA256"</span>, SECRET,
+  <span class="c-st">"#{t}.#{h}.#{header_values}.#{raw_body}"</span>)
+
+Rack::Utils.<span class="c-fn">secure_compare</span>(expected, v1)</code></pre>
+      <p style="font-size:14px">Порядок строгий: timestamp, строка имён из <code>h</code>, значения этих заголовков в том же порядке и raw body. Разделитель — точка.</p>
+    </div>
+    <div>
+      <h3>Три обязательных правила</h3>
+      <ul>
+        <li><strong>Timestamp свежий</strong>: |now − t| &lt; 5 минут — иначе replay-атака (злоумышленник переотправляет перехваченный старый вебхук).</li>
+        <li><strong>Raw body</strong>: подписывается тело <em>как строка до парсинга</em>. Пере-сериализация JSON меняет пробелы/порядок ключей → подпись не сойдётся. В Rails — читаем <code>request.raw_post</code>.</li>
+        <li><strong>Сравнение timing-safe</strong>: обычный <code>==</code> строк возвращает false чуть быстрее при раннем несовпадении — по таймингам можно подобрать подпись. <code>secure_compare</code> всегда сравнивает целиком.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout q">
+    <div class="ttl">Важно для нашего demo</div>
+    <p><code>VerifySignature</code> принимает только актуальный <code>v1</code> и проверяет именно заголовки из <code>h</code>. Legacy <code>v0</code> намеренно не поддерживается: fallback позволил бы принять устаревшую или неправильно сформированную доставку.</p>
+  </div>
+  <p style="font-size:14px">Код: <code>app/services/webhooks/verify_signature.rb</code> · источник: <a href="https://docs.cdp.coinbase.com/webhooks/verify-signatures">Verify Signatures</a></p>
+</section>
+
+<!-- ============ 13. ПРАВИЛА ПРИЁМА ============ -->
+<section class="slide" data-name="Правила приёма вебхуков">
+  <div class="kicker">Безопасность</div>
+  <h2>Как правильно принимать вебхук</h2>
+  <div class="grid2">
+    <div class="card">
+      <div class="num">1</div>
+      <h3>Проверить подпись → сохранить → быстро ответить</h3>
+      <p>Валидное событие сохраняем и подтверждаем кодом <strong>2xx</strong>, тяжёлую обработку отдаём фоновой job. Невалидную подпись отклоняем кодом <strong>400</strong> и не записываем: публичный endpoint нельзя использовать для заполнения БД мусором.</p>
+    </div>
+    <div class="card">
+      <div class="num">2</div>
+      <h3>Дедупликация</h3>
+      <p>Повторная доставка нормальна. Дедуплицируем по ID доставки <code>X-Hook0-Id</code>, а состояние транзакции upsert-им по <code>transactionId</code>. Поздние события не могут откатить терминальный статус.</p>
+    </div>
+  </div>
+  <div class="callout danger">
+    <div class="ttl">Побочный эффект выполняем ровно один раз</div>
+    <p>Любое необратимое действие должно иметь отдельный идемпотентный ключ и выполняться только после допустимого перехода состояния. В demo баланс начисляется лишь по <code>payment_total_usd</code>: нельзя считать EUR или GBP суммой в USD. В реальном продукте действие зависит от модели хранения и on-chain учёта.</p>
+  </div>
+  <div class="callout q">
+    <div class="ttl">❓ Зачем хранить все события, если они обработаны?</div>
+    <p>Отладка и аудит. Когда «деньги не пришли», первый вопрос — «а вебхук вообще был?». Таблица <code>webhook_events</code> (Admin → Webhook events) показывает каждое событие: payload, статус обработки, ошибку. Из админки событие можно <strong>переобработать</strong> одной кнопкой.</p>
+  </div>
+</section>
+
+<!-- ============ 14. ABANDONMENT + SYNC ============ -->
+<section class="slide" data-name="Тихий уход и синк">
+  <div class="kicker">Надёжность</div>
+  <h2>Вебхук быстр, но не является единственной опорой</h2>
+  <p class="lead">Вебхук может задержаться, потеряться на нашей стороне или не появиться, если пользователь ушёл до создания транзакции. Поэтому отсутствие события нельзя трактовать как успех или неуспех.</p>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card">
+      <h3>Лечение: периодический sync</h3>
+      <p>Фоновая job периодически запрашивает <strong>Transaction Status API</strong> для известных <code>partnerUserRef</code> и обновляет локальные записи. Интервал, пагинация и backoff выбираются под объём и rate limits.</p>
+    </div>
+    <div class="card">
+      <h3>Как спрашивать API</h3>
+      <pre><code><span class="c-cm"># по нашему пользователю (тот самый partnerUserRef!)</span>
+<span class="c-kw">GET</span> /onramp/v1/buy/user/{ref}/transactions
+
+<span class="c-cm"># история транзакций приложения за период</span>
+<span class="c-kw">GET</span> /onramp/v1/buy/transactions</code></pre>
+      <p style="font-size:14px"><code>partnerUserRef</code> связывает транзакцию Coinbase с нашей сессией. Не помещайте в него email или другие лишние персональные данные.</p>
+    </div>
+  </div>
+  <div class="callout why">
+    <div class="ttl">💡 Правило надёжной системы</div>
+    <p>Вебхуки — основной канал (быстро, real-time). Sync — запасной (медленно, но дотягивает всё потерянное). Так делают все платёжные интеграции: Stripe, PayPal, банки. Наш код: <code>app/jobs/sync_transactions_job.rb</code> + <code>app/services/coinbase/sync_user_transactions.rb</code>.</p>
+  </div>
+  <p style="font-size:14px">Источник: <a href="https://docs.cdp.coinbase.com/onramp/reference">Transaction Status API</a></p>
+</section>
+
+<!-- ============ 15. SANDBOX ============ -->
+<section class="slide" data-name="Sandbox: тесты без денег">
+  <div class="kicker">Тестирование</div>
+  <h2>Hosted Sandbox — только UI гостевой покупки</h2>
+  <p><code>ONRAMP_SANDBOX=true</code> меняет URL на <code>pay-sandbox.coinbase.com</code>. Это sandbox для <strong>Hosted Guest Checkout</strong>: он проверяет session token, виджет и возврат, но не создаёт реальных денег или on-chain токенов.</p>
+  <table>
+    <tr><th>Что</th><th>Значение в sandbox</th></tr>
+    <tr><td>Тестовая карта — успех</td><td><code>4242 4242 4242 4242</code>, будущий срок, любой 3-значный CVC</td></tr>
+    <tr><td>Карта — отказ</td><td>любой другой 16-значный номер → <code>FAILED</code></td></tr>
+    <tr><td>SMS-код</td><td>любые 6 цифр</td></tr>
+    <tr><td>Данные</td><td>валидные тестовые email, имя и адрес США; реального списания и on-chain перевода нет</td></tr>
+  </table>
+  <div class="callout warn">
+    <div class="ttl">Не путать с Headless sandbox</div>
+    <p><code>sandbox-*</code> в <code>partnerUserRef</code> и <code>useApplePaySandbox=true</code> / <code>useGooglePaySandbox=true</code> относятся только к Headless v2 payment link в iframe/webview. В hosted popup их добавлять не нужно.</p>
+  </div>
+  <div class="callout why">
+    <div class="ttl">💎 Debug menu в hosted UI</div>
+    <p>В Onramp UI 10 раз нажмите «Secured» внизу, затем включите <em>Enable Mocked Buy and Send</em>. Это отдельный диагностический режим UI; он не заменяет Live webhook subscription, Transaction API или faucet.</p>
+  </div>
+  <div class="callout q">
+    <div class="ttl">❓ Как тестировать локально, если Coinbase не достучится до localhost?</div>
+    <p>Используйте HTTPS-туннель для реальной доставки либо <strong>Webhook Simulator</strong> и replay для локальной проверки. Симулятор тестирует наш pipeline, но не доказывает совместимость с фактической доставкой Coinbase.</p>
+  </div>
+  <div class="callout q">
+    <div class="ttl">❓ А что если это localhost не достучится, а Coinbase не примет запрос от localhost?</div>
+    <p>Обратная сторона той же проблемы: «Continue to Coinbase» шлёт <code>clientIp</code> исходящим запросом <em>к</em> Coinbase, и на localhost это приватный адрес — 400 ещё до открытия виджета. Решение — не туннель, а <code>ONRAMP_DEV_CLIENT_IP</code> в <code>.env</code> (см. слайд «Session token»). Get quote эту проблему не имеет — там <code>clientIp</code> вообще не передаётся.</p>
+  </div>
+  <p style="font-size:14px">Источники: <a href="https://docs.cdp.coinbase.com/onramp/additional-resources/sandbox-testing">Hosted Sandbox Testing</a> · <a href="https://docs.cdp.coinbase.com/onramp/headless-onramp/overview">Headless testing</a> · <a href="https://docs.cdp.coinbase.com/onramp/additional-resources/faq">Onramp FAQ</a></p>
+</section>
+
+<!-- ============ 15B. FAUCET ============ -->
+<section class="slide" data-name="Faucet: реальный testnet">
+  <div class="kicker">Тестирование · on-chain</div>
+  <h2>Faucet проверяет testnet, а не покупку</h2>
+  <div class="flow">
+    <div class="step"><div class="t">Sandbox виджет</div><div class="d">тестовая карта, UX, return</div></div>
+    <div class="arr">→</div>
+    <div class="step"><div class="t">Симуляция</div><div class="d">нет баланса в блокчейне</div></div>
+    <div class="arr">≠</div>
+    <div class="step hl"><div class="t">CDP Faucet</div><div class="d">настоящая testnet-транзакция</div></div>
+    <div class="arr">→</div>
+    <div class="step"><div class="t">Explorer</div><div class="d">независимое on-chain подтверждение</div></div>
+  </div>
+  <div class="grid2">
+    <div>
+      <h3>Как реализовано в demo</h3>
+      <ul>
+        <li>Только <strong>local development</strong> и <code>ONRAMP_TESTNET_FAUCET=true</code>.</li>
+        <li>Явная кнопка «Request test funds», кастомное подтверждение, затем <code>POST /platform/v2/evm/faucet</code>.</li>
+        <li>JWT подписывает именно <code>api.cdp.coinbase.com</code>; используется тот же CDP Secret API Key, что и для Onramp.</li>
+        <li>Ссылка из toast ведёт в Base Sepolia или Ethereum Sepolia explorer по <code>transactionHash</code>.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Ограничения и защита</h3>
+      <ul>
+        <li>Base Sepolia и Ethereum Sepolia: <code>eth</code>, <code>usdc</code>, <code>eurc</code>, <code>cbbtc</code>.</li>
+        <li>Адрес-заглушка заблокирован: у него нет приватного ключа, средства были бы недоступны.</li>
+        <li>Нет автоматического retry: ответ <code>429</code> означает нормальный лимит крана.</li>
+        <li>Не связываем кран с «успешной» sandbox-покупкой: это два независимых контура. Faucet не создаёт Onramp transaction и не шлёт <code>onramp.transaction.*</code>.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout warn">
+    <div class="ttl">Лимиты rolling 24 часа</div>
+    <p>Они применяются и к CDP-пользователю, и к адресу. ETH: 0.0001 за запрос, 0.1 в сутки. USDC/EURC: 1 за запрос, 10 в сутки. cbBTC: 0.0001 за запрос, 0.001 в сутки.</p>
+  </div>
+  <p style="font-size:14px">Источник: <a href="https://docs.cdp.coinbase.com/api-reference/v2/rest-api/faucets/request-funds-on-evm-test-networks">CDP Faucet API</a></p>
+</section>
+
+<!-- ============ 15C. TESTING MATRIX ============ -->
+<section class="slide" data-name="Матрица тестирования">
+  <div class="kicker">Выбор инструмента</div>
+  <h2>Каждый режим отвечает на свой вопрос</h2>
+  <table>
+    <tr><th>Инструмент</th><th>Что доказывает</th><th>Чего не доказывает</th><th>Цена / ограничение</th></tr>
+    <tr><td>Unit + WebMock</td><td>JWT, валидация, обработка ошибок, идемпотентность</td><td>Сеть, виджет, реальные ответы Coinbase</td><td>Быстро, детерминированно; не заменяет E2E</td></tr>
+    <tr><td>Webhook Simulator</td><td>Подпись v1, очередь, upsert, локальный баланс</td><td>Доставку от Coinbase и публичный HTTPS endpoint</td><td>Работает без CDP и туннеля</td></tr>
+    <tr><td>Hosted Onramp Sandbox</td><td>Guest Checkout UI, session token, redirect</td><td>Coinbase-account flow, реальную отправку актива, testnet</td><td>Нет списания и on-chain монет</td></tr>
+    <tr><td>Headless v2 Sandbox</td><td>Apple/Google Pay payment link в iframe/webview</td><td>Hosted popup flow</td><td><code>sandbox-*</code> + sandbox query только для v2</td></tr>
+    <tr><td>CDP Faucet</td><td>Адрес, JWT для CDP v2, реальную testnet-доставку</td><td>Фиатную оплату, KYC, Onramp webhook</td><td>Квоты 24 ч, только testnet, только development</td></tr>
+    <tr><td>HTTPS-туннель + Live webhook</td><td>Настоящую внешнюю доставку в наш receiver</td><td>Production readiness целиком</td><td>Нужны публичный URL, секрет и наблюдаемость</td></tr>
+  </table>
+  <div class="callout why">
+    <div class="ttl">Практический порядок</div>
+    <p>Сначала unit-тесты, затем Simulator. После этого — Hosted Sandbox для пользовательского флоу или Headless v2 Sandbox для embedded payment link. Faucet добавляет независимое testnet-подтверждение. Туннель нужен для границы Coinbase → сервер. Успех одного уровня не подтверждает другой.</p>
+  </div>
+</section>
+
+<!-- ============ 16. НАШИ ИНСТРУМЕНТЫ ============ -->
+<section class="slide" data-name="Инструменты отладки">
+  <div class="kicker">Наблюдаемость</div>
+  <h2>Что мы построили для отладки</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>📋 API logs <span class="badge b">Admin</span></h3>
+      <p>Каждый исходящий запрос к Coinbase: метод, путь, статус, длительность, тела запроса и ответа. Session token, OAuth token и URL-параметры token маскируются перед сохранением. Полные session token и URL в журнал сессии шифруются средствами Active Record.</p>
+    </div>
+    <div class="card">
+      <h3>📨 Webhook events <span class="badge b">Admin</span></h3>
+      <p>Каждый входящий вебхук: event id, тип, payload, статус обработки (<code>received/processed/failed</code>), текст ошибки. Кнопка <strong>Reprocess</strong> — переиграть обработку после фикса бага.</p>
+    </div>
+    <div class="card">
+      <h3>🧪 Webhook Simulator <span class="badge b">Admin</span></h3>
+      <p>Проверяет локальный цикл «вебхук → транзакция → баланс» без Coinbase. Он формирует актуальную подпись <code>v1</code> и <code>X-Hook0-Id</code>, поэтому покрывает тот же контракт, который проверяет receiver.</p>
+    </div>
+    <div class="card">
+      <h3>⛽ CDP Faucet <span class="badge g">Development</span></h3>
+      <p>Явно выдаёт малую сумму на user-supplied EVM-адрес в Base/Ethereum Sepolia. Это отдельная реальная testnet-транзакция, которая проверяется по hash в explorer, а не «покупка» через sandbox.</p>
+    </div>
+    <div class="card">
+      <h3>📊 Дашборд и статистика</h3>
+      <p>Учебный баланс, история транзакций с пагинацией, сводка по статусам/суммам. Автотесты покрывают модели, сервисы, webhook-пайплайн, блокировку demo-кошелька и return-flow.</p>
+    </div>
+  </div>
+  <div class="callout why" style="margin-top:18px">
+    <div class="ttl">💡 Зачем всё это в «простом тестовом приложении»</div>
+    <p>Платёжная интеграция без наблюдаемости — это «чёрный ящик, куда-то деньги уходят». Когда пойдём в прод в Cube, первые инциденты будут именно «у пользователя деньги списались, баланс не вырос» — и эти инструменты превратят часы расследования в минуты.</p>
+  </div>
+</section>
+
+<!-- ============ 17. TRIAL VS PROD ============ -->
+<section class="slide" data-name="Sandbox, Trial, Production">
+  <div class="kicker">Выход в прод</div>
+  <h2>Не путайте среду и уровень доступа</h2>
+  <table>
+    <tr><th></th><th>Sandbox</th><th>Trial</th><th>Full access</th></tr>
+    <tr><td>Что это</td><td>Тестовая среда без денег</td><td>Реальный Onramp с ограниченными лимитами доступа приложения</td><td>Реальный Onramp после onboarding</td></tr>
+    <tr><td>Hosted URL</td><td><code>pay-sandbox.coinbase.com</code></td><td colspan="2"><code>pay.coinbase.com</code></td></tr>
+    <tr><td>Данные</td><td>Тестовые карты и сценарии</td><td colspan="2">Реальные пользователи, платежи и on-chain отправка</td></tr>
+    <tr><td>Доступ</td><td>Для проверки интеграции</td><td>Доступен после настройки CDP, лимиты ниже</td><td>Заявка на <a href="https://support.cdp.coinbase.com/onramp-onboarding">onboarding</a></td></tr>
+  </table>
+  <div class="callout danger">
+    <div class="ttl">Production checklist</div>
+    <p>Разделите ключи, webhook-секреты и allowlist по окружениям. Domain Allowlist Onramp не равен Wallets → Clients. Требуйте авторизацию на endpoint выдачи session token; ограничьте CORS; включите HTTPS, алерты, rate limiting и регулярную сверку.</p>
+  </div>
+  <div class="callout q">
+    <div class="ttl">Что с Guest Checkout</div>
+    <p>Hosted sandbox тестирует Guest Checkout, а актуальный Hosted Onramp overview содержит дата-квалифицированное предупреждение о его будущем и направляет к Headless API. Проверяйте текущий onboarding и Config/Options перед продуктовым обещанием.</p>
+  </div>
+</section>
+
+<!-- ============ 18. ТОП-5 ОШИБОК ============ -->
+<section class="slide" data-name="Топ-5 ошибок новичка">
+  <div class="kicker">Разбор полётов</div>
+  <h2>Топ-5 ошибок новичка</h2>
+  <table>
+    <tr><th>Симптом</th><th>Причина</th><th>Лечение</th></tr>
+    <tr><td><code>401</code> на каждый запрос</td><td>claim <code>uri</code> не совпал с запросом (лишний <code>https://</code>, query, метод строчными)</td><td>собирать uri из тех же method/path; проверить ключ через cdpcurl</td></tr>
+    <tr><td><code>EdDSA not supported</code></td><td>jwt 3.x без гемов-расширений</td><td><code>gem "jwt-eddsa"</code> + <code>gem "ed25519"</code></td></tr>
+    <tr><td>Виджет: «session invalid»</td><td>токен старше 5 мин или переиспользован</td><td>генерировать на клик, не кэшировать</td></tr>
+    <tr><td>Вебхуки не обрабатываются</td><td>v1 собран не из raw body или неверно прочитаны заголовки из <code>h</code></td><td>проверить raw body, <code>X-Hook0-Id</code>, timestamp и порядок подписанных headers</td></tr>
+    <tr><td>Побочный эффект сработал дважды</td><td>повторная доставка обработана как новое событие</td><td>дедуп по delivery id, upsert по <code>transactionId</code>, отдельный idempotency key</td></tr>
+    <tr><td>«Continue to Coinbase» → <code>400 private IP addresses are not allowed</code></td><td><code>clientIp</code> = <code>request.remote_ip</code> = <code>::1</code>/<code>127.0.0.1</code> на localhost</td><td>задать <code>ONRAMP_DEV_CLIENT_IP=192.0.2.1</code> в <code>.env</code>, перезапустить <code>bin/dev</code></td></tr>
+    <tr><td>Виджет → <code>Invalid returnTo param: domain not allowed.</code> (и в попапе, и в новой вкладке)</td><td>exact origin <code>ONRAMP_APP_HOST</code> не совпал с Domain Allowlist; Wallets → Clients и IP list ключа не подходят</td><td>Payments → Onramp &amp; Offramp → Domain Allowlist → exact origin, напр. <code>http://localhost:3000</code>; затем новый session token</td></tr>
+  </table>
+  <div class="callout q" style="margin-top:18px">
+    <div class="ttl">❓ Где точка входа при расследовании?</div>
+    <p>Одна и та же последовательность: <strong>Admin → API logs</strong> (ушёл ли запрос, что ответили) → <strong>Webhook events</strong> (пришёл ли вебхук, обработался ли) → <strong>Transactions</strong> (в каком статусе у нас) → sync с Coinbase (что там на самом деле). 90% инцидентов закрывается на первых двух шагах.</p>
+  </div>
+</section>
+
+<!-- ============ ГРАНИЦЫ DEMO ============ -->
+<section class="slide" data-name="Границы текущего demo">
+  <div class="kicker">Аудит реализации</div>
+  <h2>Какие гарантии уже встроены в demo</h2>
+  <div class="grid2">
+    <div>
+      <h3>Деньги и адрес</h3>
+      <ul>
+        <li><strong>Адрес-заглушка только для sandbox:</strong> production-покупка заблокирована, пока пользователь не вставит свой адрес.</li>
+        <li><strong>Снимок сессии неизменяем:</strong> адрес, сеть и актив проверяются на webhook и sync, даже если пользователь позже изменил профиль.</li>
+        <li><strong>Только EVM-пары:</strong> USDC/ETH на Base или Ethereum. Нельзя случайно отправить средства на несовместимый Bitcoin/Solana-адрес.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>События и учёт</h3>
+      <ul>
+        <li><strong>Только v1 webhook:</strong> подпись и <code>X-Hook0-Id</code> обязательны, невалидная доставка получает 400.</li>
+        <li><strong>Порядок не ломает статус:</strong> поздний event не может заменить SUCCESS или FAILED; сверка переносит USD-сумму и время завершения.</li>
+        <li><strong>Return привязан к сессии:</strong> страница использует <code>partnerUserRef</code>, а не «последнюю транзакцию» пользователя.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout why">
+    <div class="ttl">Что в demo уже полезно</div>
+    <p>Перед настоящим production всё ещё нужны CDP credentials, allowlist домена, HTTPS, мониторинг самой webhook-подписки и реальный end-to-end прогон. Но приложение больше не имеет известных учебных shortcut, которые могут привести к потере средств или неверному локальному учёту.</p>
+  </div>
+</section>
+
+<!-- ============ 19. АРХИТЕКТУРА КОДА ============ -->
+<section class="slide" data-name="Как устроен наш код">
+  <div class="kicker">Наш код · карта по файлам</div>
+  <h2>Как устроено приложение</h2>
+  <div class="grid2">
+    <div>
+      <h3>Сервисы <code>app/services/coinbase/</code></h3>
+      <ul>
+        <li><code>JwtGenerator</code> — подпись запросов</li>
+        <li><code>Client</code> — Faraday + retry, единый транспорт</li>
+        <li><code>CreateSessionToken</code>, <code>BuildOnrampUrl</code></li>
+        <li><code>GetBuyOptions</code> (кэш 1ч), <code>GetBuyQuote</code></li>
+        <li><code>RequestTestnetFunds</code> — dev-only CDP Faucet без автоматического retry</li>
+        <li><code>SyncUserTransactions</code> / <code>SyncAllTransactions</code></li>
+        <li><code>TransactionAttributes</code> — нормализация camelCase вебхука vs snake_case API</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Вебхуки <code>app/services/webhooks/</code> + модели</h3>
+      <ul>
+        <li><code>VerifySignature</code> — HMAC v1 + окно 5 мин, signed headers и timing-safe compare</li>
+        <li><code>ProcessEvent</code> — дедуп, upsert, начисление</li>
+        <li><code>SimulateEvent</code> — наш симулятор</li>
+        <li><code>OnrampTransaction</code> — <code>credit_balance!</code> ровно один раз</li>
+        <li><code>OnrampSession</code>, <code>WebhookEvent</code>, <code>ApiLog</code></li>
+        <li>Единый HTTP-транспорт — <strong>Faraday</strong>: один retry-механизм и единый формат логов</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout why">
+    <div class="ttl">💡 Почему сервисы, а не всё в контроллере</div>
+    <p>Сервисы изолируют внешние запросы, поэтому их удобно тестировать без сети и вызывать из controller, job или console. Suite проверяет Session Token с выбранной парой, v1 delivery, блокировку demo-кошелька, порядок статусов, non-USD нормализацию и return-flow. Реальный CDP end-to-end всё равно выполняется отдельно в sandbox.</p>
+  </div>
+</section>
+
+<!-- ============ 20. ССЫЛКИ ============ -->
+<section class="slide" data-name="Ссылки для чтения">
+  <div class="kicker">Финал</div>
+  <h2>Что почитать после лекции</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Документация Coinbase</h3>
+      <ul>
+        <li><a href="https://docs.cdp.coinbase.com/onramp/onramp-overview">Onramp overview</a> (точка входа)</li>
+        <li><a href="https://docs.cdp.coinbase.com/onramp/introduction/quickstart">Hosted Onramp quickstart</a></li>
+        <li><a href="https://docs.cdp.coinbase.com/onramp/reference">Onramp API Reference</a></li>
+        <li><a href="https://docs.cdp.coinbase.com/webhooks/onramp">Onramp webhooks</a> и <a href="https://docs.cdp.coinbase.com/webhooks/verify-signatures">проверка подписи</a></li>
+        <li><a href="https://docs.cdp.coinbase.com/onramp/security-requirements">Security Requirements</a></li>
+        <li><a href="https://docs.cdp.coinbase.com/onramp/additional-resources/sandbox-testing">Sandbox Testing</a></li>
+        <li><a href="https://docs.cdp.coinbase.com/api-reference/v2/rest-api/faucets/request-funds-on-evm-test-networks">CDP Faucet API</a></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Наши материалы</h3>
+      <ul>
+        <li><code>docs/ONRAMP_ARCHITECTURE.md</code> — полный технический документ (для профи)</li>
+        <li><code>docs/ONRAMP_ENVIRONMENTS.md</code> — границы Hosted Sandbox, Headless v2, Faucet и webhooks</li>
+        <li><code>docs/INITIAL_SETUP.md</code> — запуск, Secret API Key, IP/Domain allowlists и localhost</li>
+        <li><code>docs/CUBE_INTEGRATION.md</code> — как переносим это в Cube</li>
+        <li><code>README.md</code> — запуск demo и переменные <code>ONRAMP_*</code></li>
+        <li><code>docs/BROWSER_QA_GUIDE.md</code> — пошаговый browser QA</li>
+        <li>Живое demo: <code>bin/dev</code> → Admin → Simulator</li>
+      </ul>
+      <h3 style="margin-top:16px">Домашнее задание 🙂</h3>
+      <p>Пройти полный цикл в sandbox, затем отдельным действием запросить Faucet на контролируемый testnet-адрес. Для каждого шага назвать источник истины: UI, webhook, API или explorer.</p>
+    </div>
+  </div>
+  <p style="margin-top:26px; text-align:center; color:var(--dim)">Главная мысль: redirect сообщает о возвращении пользователя, webhook сообщает о событии, API помогает свериться, а on-chain состояние подтверждает фактическую доставку.</p>
+</section>
+
+</div>
+
+<div class="hint">← → навигация · O — оглавление</div>
+<div id="hud">
+  <span id="counter" aria-live="polite">1 / 26</span>
+  <span id="slide-name" aria-live="polite"></span>
+  <span class="navbtns">
+    <button id="toc-btn" title="Оглавление (O)" aria-controls="toc" aria-expanded="false">☰ Слайды</button>
+    <button id="prev" title="Назад (←)" aria-label="Предыдущий слайд">←</button>
+    <button id="next" title="Вперёд (→)" aria-label="Следующий слайд">→</button>
+  </span>
+</div>
+
+<div id="toc" role="dialog" aria-modal="true" aria-label="Оглавление" aria-hidden="true">
+  <h2>Оглавление</h2>
+  <ol id="toc-list"></ol>
+  <p class="close-hint">Нажмите O или Esc, чтобы закрыть · клик по пункту — переход к слайду</p>
+</div>
+
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var total = slides.length;
+  var current = 0;
+
+  function fromHash() {
+    var n = parseInt((location.hash || '').replace('#', ''), 10);
+    return (isFinite(n) && n >= 1 && n <= total) ? n - 1 : 0;
+  }
+
+  function show(i, push) {
+    current = Math.max(0, Math.min(total - 1, i));
+    slides.forEach(function (s, idx) {
+      var active = idx === current;
+      s.classList.toggle('active', active);
+      s.setAttribute('aria-hidden', String(!active));
+      if (active) s.setAttribute('tabindex', '-1');
+      else s.removeAttribute('tabindex');
+    });
+    document.getElementById('counter').textContent = (current + 1) + ' / ' + total;
+    document.getElementById('slide-name').textContent = slides[current].dataset.name || '';
+    document.getElementById('progress').style.width = ((current + 1) / total * 100) + '%';
+    document.getElementById('progress').setAttribute('aria-valuemax', total);
+    document.getElementById('progress').setAttribute('aria-valuenow', current + 1);
+    document.getElementById('prev').disabled = current === 0;
+    document.getElementById('next').disabled = current === total - 1;
+    if (push !== false) history.replaceState(null, '', '#' + (current + 1));
+    var sc = slides[current]; sc.scrollTop = 0;
+    if (push !== false) sc.focus({ preventScroll: true });
+  }
+
+  function next() { show(current + 1); }
+  function prev() { show(current - 1); }
+
+  document.getElementById('next').addEventListener('click', next);
+  document.getElementById('prev').addEventListener('click', prev);
+
+  // оглавление
+  var toc = document.getElementById('toc');
+  var list = document.getElementById('toc-list');
+  var tocButton = document.getElementById('toc-btn');
+  function setToc(open) {
+    toc.classList.toggle('open', open);
+    toc.setAttribute('aria-hidden', String(!open));
+    tocButton.setAttribute('aria-expanded', String(open));
+    if (open) {
+      var first = toc.querySelector('.toc-link');
+      if (first) first.focus();
+    } else {
+      tocButton.focus();
+    }
+  }
+  slides.forEach(function (s, idx) {
+    var li = document.createElement('li');
+    var button = document.createElement('button');
+    button.className = 'toc-link';
+    button.innerHTML = '<span class="n">' + String(idx + 1).padStart(2, '0') + '</span>' + (s.dataset.name || 'Слайд ' + (idx + 1));
+    button.addEventListener('click', function () { setToc(false); show(idx); });
+    li.appendChild(button); list.appendChild(li);
+  });
+  tocButton.addEventListener('click', function () { setToc(!toc.classList.contains('open')); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'o' || e.key === 'O' || e.key === 'щ' || e.key === 'Щ') { setToc(!toc.classList.contains('open')); return; }
+    if (e.key === 'Escape' && toc.classList.contains('open')) { setToc(false); return; }
+    if (toc.classList.contains('open')) return;
+    if (e.target.closest && e.target.closest('a, button, input, select, textarea')) return;
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); next(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') { show(0); }
+    else if (e.key === 'End') { show(total - 1); }
+  });
+
+  window.addEventListener('hashchange', function () { show(fromHash(), false); });
+
+  // свайп для тач-устройств
+  var x0 = null;
+  document.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 60) { dx < 0 ? next() : prev(); }
+    x0 = null;
+  }, { passive: true });
+
+  show(fromHash(), false);
+})();
+</script>
+
+</body>
+</html>

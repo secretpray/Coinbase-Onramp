@@ -1,0 +1,75 @@
+<% content_for :title, "Transaction · Onramp" %>
+<% tx = @transaction %>
+
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <h1 class="text-2xl font-bold tracking-tight">Transaction</h1>
+    <%= ui_status_badge(tx) %>
+  </div>
+
+  <div class="grid gap-4 lg:grid-cols-2">
+    <%= ui_card(title: "Details") do %>
+      <dl>
+        <%= ui_dl_row "Transaction ID", truncate(tx.transaction_id, length: 20), copy: tx.transaction_id %>
+        <%= ui_dl_row "Partner ref", tx.partner_user_ref, copy: tx.partner_user_ref %>
+        <%= ui_dl_row "Status (raw)", tx.status_raw %>
+        <%= ui_dl_row "Purchased", tx.purchase_amount ? "#{tx.purchase_amount.to_s('F')} #{tx.purchase_currency}" : nil %>
+        <%= ui_dl_row "Network", tx.purchase_network %>
+        <%= ui_dl_row "Paid", tx.payment_total ? number_to_currency(tx.payment_total, unit: "#{tx.payment_currency} ") : nil %>
+        <%= ui_dl_row "Paid (USD)", tx.payment_total_usd ? number_to_currency(tx.payment_total_usd) : nil %>
+        <%= ui_dl_row "Coinbase fee", tx.coinbase_fee&.to_s("F") %>
+        <%= ui_dl_row "Network fee", tx.network_fee&.to_s("F") %>
+        <%= ui_dl_row "Exchange rate", tx.exchange_rate&.to_s("F") %>
+      </dl>
+    <% end %>
+
+    <%= ui_card(title: "Context") do %>
+      <dl>
+        <%= ui_dl_row "Payment method", tx.payment_method %>
+        <%= ui_dl_row "Country", tx.country %>
+        <%= ui_dl_row "Wallet", tx.wallet_address ? truncate(tx.wallet_address, length: 20) : nil, copy: tx.wallet_address %>
+        <%= ui_dl_row "Tx hash", tx.tx_hash ? truncate(tx.tx_hash, length: 20) : nil, copy: tx.tx_hash %>
+        <%= ui_dl_row "Sandbox", tx.sandbox? ? "yes" : "no" %>
+        <%= ui_dl_row "Balance credited", tx.balance_credited? ? "yes" : "no" %>
+        <%= ui_dl_row "Created", tx.created_at && l(tx.created_at, format: :long) %>
+        <%= ui_dl_row "Remote created", tx.remote_created_at && l(tx.remote_created_at, format: :long) %>
+        <%= ui_dl_row "Remote completed", tx.remote_completed_at && l(tx.remote_completed_at, format: :long) %>
+      </dl>
+    <% end %>
+  </div>
+
+  <%= ui_card(title: "Webhook events", description: "Deliveries that built this transaction") do %>
+    <% if @events.any? %>
+      <ul class="space-y-2 text-sm">
+        <% @events.each do |event| %>
+          <li class="flex items-center justify-between border-b border-border pb-2 last:border-0">
+            <span><%= event.event_type %></span>
+            <span class="flex items-center gap-2 text-muted-foreground">
+              <%= l(event.received_at, format: :short) %>
+              <% if current_user.admin? %>
+                <%= ui_link "Inspect", admin_webhook_event_path(event), variant: :ghost, size: :sm %>
+              <% end %>
+            </span>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="text-sm text-muted-foreground">No webhook events linked (synced via the API or pending delivery).</p>
+    <% end %>
+  <% end %>
+
+  <div data-controller="dialog">
+    <%= ui_button "Raw payload", variant: :outline, data: { action: "dialog#open" } %>
+    <div class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4" data-dialog-target="panel" data-action="click->dialog#backdropClose">
+      <div class="w-full max-w-2xl rounded-xl border border-border bg-card p-6 shadow-lg">
+        <div class="mb-4 flex items-center justify-between">
+          <h3 class="font-semibold">Latest payload</h3>
+          <button type="button" class="opacity-60 hover:opacity-100" data-action="dialog#close">&times;</button>
+        </div>
+        <%= render "shared/json", data: tx.payload %>
+      </div>
+    </div>
+  </div>
+
+  <%= ui_link "← All transactions", transactions_path, variant: :ghost, size: :sm %>
+</div>

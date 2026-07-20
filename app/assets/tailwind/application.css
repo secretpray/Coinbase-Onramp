@@ -1,0 +1,191 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * shadcn/ui-style design tokens (zinc palette), light + dark.
+ * Dark mode is class-based: the .dark class on <html>.
+ */
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.141 0.005 285.823);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.141 0.005 285.823);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.141 0.005 285.823);
+  --primary: oklch(0.21 0.006 285.885);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.967 0.001 286.375);
+  --secondary-foreground: oklch(0.21 0.006 285.885);
+  --muted: oklch(0.967 0.001 286.375);
+  --muted-foreground: oklch(0.552 0.016 285.938);
+  --accent: oklch(0.967 0.001 286.375);
+  --accent-foreground: oklch(0.21 0.006 285.885);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.92 0.004 286.32);
+  --input: oklch(0.92 0.004 286.32);
+  --ring: oklch(0.705 0.015 286.067);
+  --radius: 0.625rem;
+}
+
+.dark {
+  --background: oklch(0.141 0.005 285.823);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.21 0.006 285.885);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.21 0.006 285.885);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.92 0.004 286.32);
+  --primary-foreground: oklch(0.21 0.006 285.885);
+  --secondary: oklch(0.274 0.006 286.033);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.274 0.006 286.033);
+  --muted-foreground: oklch(0.705 0.015 286.067);
+  --accent: oklch(0.274 0.006 286.033);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.552 0.016 285.938);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}
+
+/* pagy 43 series_nav markup: <nav class="pagy series-nav"> with <a> items */
+@layer components {
+  :root {
+    --app-sidebar-width: 15rem;
+  }
+
+  #desktop-sidebar {
+    width: var(--app-sidebar-width);
+    transition: width 220ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  html[data-sidebar-collapsed] {
+    --app-sidebar-width: 4rem;
+  }
+
+  html[data-sidebar-collapsed] #desktop-sidebar .sidebar-link-label,
+  html[data-sidebar-collapsed] #desktop-sidebar .sidebar-brand-name,
+  html[data-sidebar-collapsed] #desktop-sidebar .sidebar-brand-badge,
+  html[data-sidebar-collapsed] #desktop-sidebar .sidebar-admin-label,
+  html[data-sidebar-collapsed] #desktop-sidebar .sidebar-user-email {
+    display: none;
+  }
+
+  html[data-sidebar-collapsed] #desktop-sidebar .sidebar-nav-sections {
+    padding-inline: 0.25rem;
+  }
+
+  html[data-sidebar-collapsed] #desktop-sidebar .sidebar-nav-link,
+  html[data-sidebar-collapsed] #desktop-sidebar .sidebar-user-section > div,
+  html[data-sidebar-collapsed] #desktop-sidebar .sidebar-signout-wrapper {
+    justify-content: center;
+    padding-inline: 0.375rem;
+  }
+
+  html[data-sidebar-collapsed] #desktop-sidebar .sidebar-signout-button {
+    flex: 0 0 auto;
+    width: 2.25rem;
+    padding-inline: 0;
+  }
+
+  html[data-sidebar-collapsed] #desktop-sidebar > div:first-child {
+    justify-content: center;
+    padding-inline: 0.25rem;
+  }
+
+  html[data-sidebar-collapsed] #desktop-sidebar .sidebar-user-section {
+    padding-inline: 0.25rem;
+  }
+
+  html[data-sidebar-collapsed] #desktop-sidebar .sidebar-edge-chevron {
+    transform: rotate(180deg);
+  }
+
+  .pagy.series-nav {
+    @apply flex items-center gap-1;
+  }
+  .pagy.series-nav a {
+    @apply inline-flex h-9 min-w-9 items-center justify-center rounded-md border border-input bg-transparent px-3 text-sm shadow-xs transition-colors hover:bg-accent hover:text-accent-foreground;
+  }
+  .pagy.series-nav a[aria-current="page"] {
+    @apply border-primary bg-primary text-primary-foreground;
+  }
+  .pagy.series-nav a[aria-disabled="true"]:not([aria-current="page"]) {
+    @apply pointer-events-none opacity-50;
+  }
+
+  .cube-toast {
+    opacity: 0;
+    transform: translate3d(1rem, 0.5rem, 0);
+  }
+
+  .cube-toast--visible {
+    animation: cube-toast-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .cube-toast--leaving {
+    animation: cube-toast-out 180ms cubic-bezier(0.7, 0, 0.84, 0) both;
+  }
+
+  .cube-confirm-panel {
+    animation: cube-dialog-in 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@keyframes cube-toast-in {
+  from { opacity: 0; transform: translate3d(1rem, 0.5rem, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes cube-toast-out {
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to { opacity: 0; transform: translate3d(0.75rem, 0, 0); }
+}
+
+@keyframes cube-dialog-in {
+  from { opacity: 0; transform: translate3d(0, 0.5rem, 0) scale(0.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cube-toast--visible,
+  .cube-toast--leaving,
+  .cube-confirm-panel { animation-duration: 1ms; }
+}

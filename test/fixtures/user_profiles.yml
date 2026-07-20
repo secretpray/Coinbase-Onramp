@@ -1,0 +1,9 @@
+one:
+  user: one
+  locale: en
+  theme: 1
+
+two:
+  user: two
+  locale: en
+  theme: 0

@@ -1,0 +1,13 @@
+one:
+  user: one
+  uuid: <%= SecureRandom.uuid %>
+  token: <%= SecureRandom.hex(32) %>
+  wallet: "0x1111111111111111111111111111111111111111"
+  balance: 0
+
+two:
+  user: two
+  uuid: <%= SecureRandom.uuid %>
+  token: <%= SecureRandom.hex(32) %>
+  wallet: "0x2222222222222222222222222222222222222222"
+  balance: 0

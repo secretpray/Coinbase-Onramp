@@ -1,0 +1,17 @@
+<div class="pointer-events-none fixed bottom-4 right-4 z-50 flex w-[min(24rem,calc(100vw-2rem))] flex-col-reverse gap-2" aria-live="polite" aria-relevant="additions">
+  <% flash.each do |type, message| %>
+    <% next if message.blank? || type.to_s.in?(%w[faucet_transaction_hash faucet_network]) %>
+    <% styles = type.to_s == "alert" ?
+         "border-destructive/35 bg-card text-destructive" :
+         "border-emerald-600/30 bg-card text-emerald-700 dark:text-emerald-300" %>
+    <div class="cube-toast pointer-events-auto flex w-full items-start gap-3 rounded-lg border px-4 py-3 text-sm shadow-xl shadow-foreground/10 <%= styles %>"
+         data-controller="flash" data-flash-duration-value="5000" role="<%= type.to_s == 'alert' ? 'alert' : 'status' %>">
+      <span class="min-w-0 flex-1 leading-5"><%= message %></span>
+      <% if type.to_s == "notice" && flash[:faucet_transaction_hash].present? %>
+        <% explorer_host = flash[:faucet_network] == "ethereum-sepolia" ? "sepolia.etherscan.io" : "sepolia.basescan.org" %>
+        <%= link_to t("onramp.view_on_explorer"), "https://#{explorer_host}/tx/#{flash[:faucet_transaction_hash]}", target: "_blank", rel: "noopener noreferrer", class: "shrink-0 text-xs font-medium underline underline-offset-4" %>
+      <% end %>
+      <button type="button" class="-mr-1 -mt-1 inline-flex size-7 shrink-0 items-center justify-center rounded-md opacity-60 transition hover:bg-foreground/10 hover:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring" data-action="flash#dismiss" aria-label="Dismiss">&times;</button>
+    </div>
+  <% end %>
+</div>

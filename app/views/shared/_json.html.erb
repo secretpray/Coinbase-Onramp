@@ -1,0 +1,8 @@
+<%# Renders a pretty-printed JSON payload with a copy button. Local: data (Hash/Array) %>
+<% json = JSON.pretty_generate(data) %>
+<div class="relative">
+  <div class="absolute right-2 top-2">
+    <%= ui_copy_button(json) %>
+  </div>
+  <pre class="max-h-96 overflow-auto rounded-md border border-border bg-muted p-4 text-xs leading-relaxed"><%= json %></pre>
+</div>

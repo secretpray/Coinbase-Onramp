@@ -1,0 +1,20 @@
+<%= turbo_frame_tag "return-status", data: { controller: (transaction.nil? || transaction.in_progress? ? "polling" : nil), polling_interval_value: 5000 } do %>
+  <% if transaction.nil? %>
+    <%= ui_card do %>
+      <div class="space-y-3 text-center">
+        <p class="text-sm text-muted-foreground"><%= t('onramp.no_transaction_yet') %></p>
+        <%= ui_link t('actions.back_to_dashboard'), root_path, variant: :outline, size: :sm %>
+      </div>
+    <% end %>
+  <% else %>
+    <%= ui_card do %>
+      <div class="space-y-4">
+        <div class="flex items-center justify-between"><span class="text-sm text-muted-foreground"><%= t('onramp.status') %></span><%= ui_status_badge(transaction) %></div>
+        <% if transaction.purchase_amount %><div class="flex items-center justify-between"><span class="text-sm text-muted-foreground"><%= t('transactions.purchased') %></span><span class="font-semibold"><%= transaction.purchase_amount.to_s("F") %> <%= transaction.purchase_currency %></span></div><% end %>
+        <% if transaction.payment_total %><div class="flex items-center justify-between"><span class="text-sm text-muted-foreground"><%= t('transactions.paid') %></span><span><%= number_to_currency(transaction.payment_total, unit: "#{transaction.payment_currency} ") %></span></div><% end %>
+        <div class="flex gap-2 border-t border-border pt-4"><%= ui_link t('actions.view_details'), transaction_path(transaction), size: :sm %><%= ui_link t('dashboard.title'), root_path, variant: :outline, size: :sm %></div>
+        <% if transaction.in_progress? %><p class="text-xs text-muted-foreground"><%= t('onramp.status_refreshing') %></p><% end %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

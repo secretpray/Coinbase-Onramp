@@ -1,0 +1,11 @@
+<%= ui_card(title: t('auth.forgot_password'), description: t('auth.forgot_password_hint')) do %>
+  <%= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :post, class: "space-y-4" }) do |f| %>
+    <%= render "devise/shared/error_messages", resource: resource %>
+    <div class="space-y-2">
+      <%= ui_label t('fields.email'), "user_email" %>
+      <%= f.email_field :email, autofocus: true, autocomplete: "email", class: ui_input_classes %>
+    </div>
+    <%= f.submit t('auth.send_reset'), class: ui_btn_classes(extra: "w-full") %>
+  <% end %>
+  <div class="mt-4 text-sm"><%= render "devise/shared/links" %></div>
+<% end %>
